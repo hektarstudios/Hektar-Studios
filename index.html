@@ -496,7 +496,7 @@
       .song-list:has(.song-item:hover) .song-item:not(:hover){transform:scale(0.98);opacity:0.45;}
       .song-item:hover{border-color:rgba(232,245,66,0.5);transform:scale(1.02);box-shadow:0 6px 24px rgba(232,245,66,0.12);z-index:1;position:relative;}
     }
-    .song-item-l{display:flex;align-items:center;gap:14px;}
+    .song-item-l{display:flex;align-items:center;gap:14px;flex:1;}
     .song-num{font-family:var(--font-hero);font-size:18px;color:var(--dim);width:28px;}
     .song-name{font-size:14px;color:var(--cream);}
     .song-artist{font-size:12px;color:var(--muted);margin-top:2px;}
@@ -632,6 +632,57 @@
     .footer-right{text-align:right;}
     .footer-copy{font-size:12px;color:var(--muted);margin-bottom:8px;}
     .footer-credit{font-size:11px;color:var(--border);}
+
+    /* ── Records strip section ── */
+    .records-outer{margin:0 -48px;overflow:hidden;}
+    .records-row-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 48px 10px;}
+    .rr-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);}
+    .rr-count{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(232,245,66,0.45);}
+    .records-overflow{overflow:visible;}
+    .records-strip{display:flex;gap:2px;width:max-content;will-change:transform;transition:transform 0ms linear;}
+    .record-card{position:relative;width:clamp(160px,18vw,240px);height:clamp(160px,18vw,240px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid var(--border);transition:border-color .25s;}
+    .record-card:hover{border-color:rgba(232,245,66,0.45);}
+    .record-art{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .45s var(--transition),opacity .5s ease;opacity:0;}
+    .record-art.art-ready{opacity:1;}
+    .record-card:hover .record-art,.record-card.rc-active .record-art{transform:scale(1.05);}
+    .record-overlay{position:absolute;inset:0;background:rgba(10,9,8,0.75);opacity:0;transition:opacity .22s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;}
+    .record-card:hover .record-overlay,.record-card.rc-active .record-overlay{opacity:1;}
+    .rc-play-ring{width:48px;height:48px;border-radius:50%;border:2px solid var(--yellow);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .18s;}
+    .record-card:hover .rc-play-ring,.record-card.rc-active .rc-play-ring{background:var(--yellow);}
+    .rc-play-ring svg{width:16px;height:16px;fill:var(--muted);transition:fill .18s;pointer-events:none;}
+    .record-card:hover .rc-play-ring svg,.record-card.rc-active .rc-play-ring svg{fill:#000;}
+    .rc-meta{text-align:center;}
+    .rc-name{font-size:12px;color:var(--cream);line-height:1.3;margin-bottom:3px;}
+    .rc-artist{font-size:10px;color:var(--muted);}
+    /* Records inline player */
+    .records-player{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1),opacity .35s;background:#13100e;opacity:0;position:relative;}
+    .records-player.rp-open{max-height:180px;opacity:1;}
+    .rp-inner{display:flex;align-items:stretch;height:180px;}
+    .rp-art{width:180px;height:180px;background-size:cover;background-position:center;background-color:#1a1714;flex-shrink:0;transition:background-image .3s;}
+    .rp-main{flex:1;padding:18px 28px 14px;min-width:0;display:flex;flex-direction:column;justify-content:center;}
+    .rp-now{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);margin-bottom:6px;}
+    .rp-title{font-family:var(--font-hero);font-size:clamp(14px,2vw,24px);text-transform:uppercase;color:var(--cream);letter-spacing:.5px;line-height:1.1;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .rp-artist-name{font-size:12px;color:var(--muted);margin-bottom:12px;}
+    .rp-wave{display:flex;align-items:center;gap:1.5px;height:48px;cursor:crosshair;user-select:none;flex-shrink:0;}
+    .rp-bar{flex:1;min-width:1.5px;border-radius:1px;background:rgba(255,255,255,0.1);transition:background .08s;}
+    .rp-bar.rp-played{background:var(--yellow);}
+    .rp-times{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--muted);letter-spacing:.5px;}
+    .rp-ctrl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 32px;flex-shrink:0;}
+    .rp-pp{width:52px;height:52px;border-radius:50%;background:var(--yellow);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s;}
+    .rp-pp:hover{transform:scale(1.08);}
+    .rp-pp svg{width:18px;height:18px;fill:#000;pointer-events:none;}
+    .rp-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--muted);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;transition:border-color .2s,color .2s;}
+    .rp-x:hover{border-color:var(--cream);color:var(--cream);}
+    @media(max-width:768px){
+      .records-outer{margin:0 -20px;}
+      .records-row-hd{padding:14px 20px 8px;}
+      .rp-art{width:120px;height:120px;align-self:center;}
+      .rp-inner{height:auto;padding:0;}
+      .records-player.rp-open{max-height:140px;}
+      .rp-ctrl{padding:0 16px;}
+      .rp-pp{width:40px;height:40px;}
+      .rp-wave{height:36px;}
+    }
 
     /* Section wave decorations */
     .sec-wave{
@@ -1147,20 +1198,37 @@
     <div class="section-number reveal">— 04</div>
     <h2 class="section-title reveal reveal-delay-1"><span class="accent">Port</span>folio</h2>
   </div>
-  <div class="portfolio-grid">
-    <div class="portfolio-item reveal" data-portfolio="production">
-      <div class="portfolio-thumb" style="background-image:url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=800&q=80')"><div class="portfolio-thumb-label">Production</div></div>
-      <div class="portfolio-overlay"><div class="portfolio-track">Production</div><div class="portfolio-name">Songs produced</div><div class="portfolio-role">Click to explore →</div></div>
+  <!-- Records: dual horizontal scroll strips -->
+  <div class="records-outer">
+    <div class="records-row-hd"><span class="rr-label">Production</span><span class="rr-count">8 tracks</span></div>
+    <div class="records-overflow"><div class="records-strip" id="recordsStrip1"></div></div>
+    <div class="records-player" id="recordsPlayer">
+      <div class="rp-inner">
+        <div class="rp-art" id="rpArt"></div>
+        <div class="rp-main">
+          <div class="rp-now">NOW PLAYING</div>
+          <div class="rp-title" id="rpTitle">—</div>
+          <div class="rp-artist-name" id="rpArtist">—</div>
+          <div class="rp-wave" id="rpWave"></div>
+          <div class="rp-times"><span id="rpCurrent">0:00</span><span id="rpDuration">0:00</span></div>
+        </div>
+        <div class="rp-ctrl">
+          <button class="rp-pp" id="rpPp" aria-label="Play or pause"></button>
+          <button class="rp-x" id="rpClose" aria-label="Close player">×</button>
+        </div>
+      </div>
+      <div id="rpEmbed" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;top:-999px;"></div>
     </div>
-    <div class="portfolio-item reveal reveal-delay-1" data-portfolio="mixing">
-      <div class="portfolio-thumb" style="background-image:url('https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=800&q=80')"><div class="portfolio-thumb-label">Mixing & Mastering</div></div>
-      <div class="portfolio-overlay"><div class="portfolio-track">Mixing & Mastering</div><div class="portfolio-name">Songs mixed</div><div class="portfolio-role">Click to explore →</div></div>
-    </div>
-    <div class="portfolio-item reveal reveal-delay-2" data-portfolio="film">
+    <div class="records-row-hd" style="margin-top:2px;"><span class="rr-label">Mixing &amp; Mastering</span><span class="rr-count">10 tracks</span></div>
+    <div class="records-overflow"><div class="records-strip" id="recordsStrip2"></div></div>
+  </div>
+  <!-- Film BGM + Audiobooks remain as portfolio cards -->
+  <div class="portfolio-grid" style="grid-template-columns:1fr 1fr;margin-top:40px;">
+    <div class="portfolio-item reveal" data-portfolio="film">
       <div class="portfolio-thumb" style="background-image:url('https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800&q=80')"><div class="portfolio-thumb-label">Film BGM</div></div>
       <div class="portfolio-overlay"><div class="portfolio-track">Film BGM</div><div class="portfolio-name">Films scored</div><div class="portfolio-role">Click to watch →</div></div>
     </div>
-    <div class="portfolio-item reveal reveal-delay-3" data-portfolio="audio-services">
+    <div class="portfolio-item reveal reveal-delay-1" data-portfolio="audio-services">
       <div class="portfolio-thumb" style="background-image:url('https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=800&q=80')"><div class="portfolio-thumb-label">Audiobook & Voiceovers</div></div>
       <div class="portfolio-overlay"><div class="portfolio-track">Audiobook · Audio Guides · Voiceovers</div><div class="portfolio-name">Stories Told</div><div class="portfolio-role">Click to listen →</div></div>
     </div>
@@ -1168,42 +1236,6 @@
 </section>
 
 <!-- PORTFOLIO MODALS -->
-<div class="portfolio-modal-backdrop" id="pm-production">
-  <div class="portfolio-modal">
-    <div class="pm-header"><div class="pm-title">Production</div><button class="pm-close">×</button></div>
-    <div class="pm-body">
-      <ul class="song-list">
-        <div class="song-entry"><div class="song-item" data-track-id="51lGnd0Lqq981SzhpnyBDR"><div class="song-item-l"><span class="song-num">01</span><div><div class="song-name">Love in the Night</div><div class="song-artist">Sandeep Srikumar</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/51lGnd0Lqq981SzhpnyBDR" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="2tjLwUvMHCFspelKJ8seuX"><div class="song-item-l"><span class="song-num">02</span><div><div class="song-name">A Date</div><div class="song-artist">Tulakar Jha</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/2tjLwUvMHCFspelKJ8seuX" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="2lARZtmbl4alHu1RYbP1iN"><div class="song-item-l"><span class="song-num">03</span><div><div class="song-name">Memory Lane</div><div class="song-artist">Tulakar Jha</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/2lARZtmbl4alHu1RYbP1iN" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="1041ZvR9ic2OmsUhjzRXEv"><div class="song-item-l"><span class="song-num">04</span><div><div class="song-name">Aleyo Kadalo</div><div class="song-artist">Nahush Kumar & Thanusha K M</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/1041ZvR9ic2OmsUhjzRXEv" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="3lY4wZdNdFpbCsF21IKzHh"><div class="song-item-l"><span class="song-num">05</span><div><div class="song-name">Longing For Love</div><div class="song-artist">Rishabh Vyas</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/3lY4wZdNdFpbCsF21IKzHh" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="1PjldfYOfoKf4KU67lwab9"><div class="song-item-l"><span class="song-num">06</span><div><div class="song-name">Preethiya Gaali</div><div class="song-artist">Naveen Tejaswi</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/1PjldfYOfoKf4KU67lwab9" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="1yrHZmOvj2judI03w0wMft"><div class="song-item-l"><span class="song-num">07</span><div><div class="song-name">Do Pal</div><div class="song-artist">Aabshaar & Khoya Sitara</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/1yrHZmOvj2judI03w0wMft" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="2X4pfBeENojyE99n4ZIdVk"><div class="song-item-l"><span class="song-num">08</span><div><div class="song-name">Stay In and Chill</div><div class="song-artist">Saroj Kashyap, Manohar Prasad & Nahush Kumar</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/2X4pfBeENojyE99n4ZIdVk" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-      </ul>
-    </div>
-  </div>
-</div>
-<div class="portfolio-modal-backdrop" id="pm-mixing">
-  <div class="portfolio-modal">
-    <div class="pm-header"><div class="pm-title">Mixing &amp; Mastering</div><button class="pm-close">×</button></div>
-    <div class="pm-body">
-      <ul class="song-list">
-        <div class="song-entry"><div class="song-item" data-track-id="51lGnd0Lqq981SzhpnyBDR"><div class="song-item-l"><span class="song-num">01</span><div><div class="song-name">Love in the Night</div><div class="song-artist">Sandeep Srikumar</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/51lGnd0Lqq981SzhpnyBDR" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="2tjLwUvMHCFspelKJ8seuX"><div class="song-item-l"><span class="song-num">02</span><div><div class="song-name">A Date</div><div class="song-artist">Tulakar Jha</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/2tjLwUvMHCFspelKJ8seuX" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="2lARZtmbl4alHu1RYbP1iN"><div class="song-item-l"><span class="song-num">03</span><div><div class="song-name">Memory Lane</div><div class="song-artist">Tulakar Jha</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/2lARZtmbl4alHu1RYbP1iN" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="5fGIRyQaPOocbeEeorF2zi"><div class="song-item-l"><span class="song-num">04</span><div><div class="song-name">Wajood</div><div class="song-artist">Aabshaar</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/5fGIRyQaPOocbeEeorF2zi" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="1041ZvR9ic2OmsUhjzRXEv"><div class="song-item-l"><span class="song-num">05</span><div><div class="song-name">Aleyo Kadalo</div><div class="song-artist">Nahush Kumar & Thanusha K M</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/1041ZvR9ic2OmsUhjzRXEv" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="3lY4wZdNdFpbCsF21IKzHh"><div class="song-item-l"><span class="song-num">06</span><div><div class="song-name">Longing For Love</div><div class="song-artist">Rishabh Vyas</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/3lY4wZdNdFpbCsF21IKzHh" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="1PjldfYOfoKf4KU67lwab9"><div class="song-item-l"><span class="song-num">07</span><div><div class="song-name">Preethiya Gaali</div><div class="song-artist">Naveen Tejaswi</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/1PjldfYOfoKf4KU67lwab9" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="1yrHZmOvj2judI03w0wMft"><div class="song-item-l"><span class="song-num">08</span><div><div class="song-name">Do Pal</div><div class="song-artist">Aabshaar & Khoya Sitara</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/1yrHZmOvj2judI03w0wMft" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="36MtUu5mEEj9AHmwMsNgsO"><div class="song-item-l"><span class="song-num">09</span><div><div class="song-name">Kaash</div><div class="song-artist">Shashwat Pandey</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/36MtUu5mEEj9AHmwMsNgsO" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-        <div class="song-entry"><div class="song-item" data-track-id="2X4pfBeENojyE99n4ZIdVk"><div class="song-item-l"><span class="song-num">10</span><div><div class="song-name">Stay In and Chill</div><div class="song-artist">Saroj Kashyap, Manohar Prasad & Nahush Kumar</div></div></div><div class="song-item-actions"><span class="song-play-btn"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:currentColor;pointer-events:none;"><path d="M8 5v14l11-7z"/></svg><span class="song-play-label">Play</span></span><a class="song-spotify-ext" href="https://open.spotify.com/track/2X4pfBeENojyE99n4ZIdVk" target="_blank" rel="noopener" title="Open in Spotify" onclick="event.stopPropagation()"><svg style="width:14px;height:14px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg></a></div></div><div class="song-embed"></div></div>
-      </ul>
-    </div>
-  </div>
-</div>
 <div class="portfolio-modal-backdrop" id="pm-film">
   <div class="portfolio-modal">
     <div class="pm-header"><div class="pm-title">Film BGM</div><button class="pm-close">×</button></div>
@@ -1549,65 +1581,55 @@ document.querySelectorAll('.portfolio-modal-backdrop').forEach(bd=>{
 /* ── Spotify iFrame API embed player ── */
 (function(){
 
-  /* SVG icons */
-  const PLAY_SVG  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
-  const PAUSE_SVG = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+  var PLAY_SVG  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE_SVG = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
-  /* ── Restructure DOM: move play circle to left, remove actions wrapper ── */
+  /* ── DOM restructure: circle button to left, number+title in middle, Spotify icon right ── */
   document.querySelectorAll('.song-item').forEach(function(item){
-    var actions = item.querySelector('.song-item-actions');
-    var playBtn = item.querySelector('.song-play-btn');
+    var actions    = item.querySelector('.song-item-actions');
+    var playBtn    = item.querySelector('.song-play-btn');
     var spotifyExt = item.querySelector('.song-spotify-ext');
     if (!playBtn) return;
-    /* Strip label text — circle shows only icon */
     var label = playBtn.querySelector('.song-play-label');
     if (label) label.remove();
-    /* Move play button to far left */
     item.insertBefore(playBtn, item.firstChild);
-    /* Move Spotify ext link to far right */
     if (spotifyExt) item.appendChild(spotifyExt);
-    /* Remove now-empty actions wrapper */
     if (actions) actions.remove();
   });
 
-  /* ── State ── */
-  window._spController   = null;  /* active Spotify iFrame API controller */
-  window._spTrackId      = null;
-  window._spPlaying      = false;
-  window._spTitle        = '';
-  window._spArtist       = '';
-  window._spEntry        = null;  /* DOM .song-entry currently open */
-  var _iframeAPI         = null;  /* Spotify IFrameAPI object */
+  /* ── Global state ── */
+  window._spController = null;   /* alive until a DIFFERENT track is played */
+  window._spTrackId    = null;
+  window._spEntry      = null;
+  window._spPlaying    = false;
+  window._spTitle      = '';
+  window._spArtist     = '';
+  var _iframeAPI       = null;
 
-  function setPlayBtn(entry, state /* 'play'|'pause'|'idle' */){
-    var btn = entry && entry.querySelector('.song-play-btn');
+  /* Update the circle button icon + active class */
+  function setBtn(entry, playing){
+    var btn  = entry && entry.querySelector('.song-play-btn');
     var item = entry && entry.querySelector('.song-item');
     if (!btn) return;
-    if (state === 'pause') {
-      btn.innerHTML = PAUSE_SVG;
-      if (item) item.classList.add('active');
-    } else {
-      btn.innerHTML = PLAY_SVG;
-      if (item) item.classList.remove('active');
-    }
+    btn.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+    if (item) item.classList.toggle('active', !!playing);
   }
 
-  function collapseEntry(entry){
-    if (!entry) return;
-    var embed = entry.querySelector('.song-embed');
-    if (embed) { embed.classList.remove('open'); embed.innerHTML = ''; }
-    setPlayBtn(entry, 'play');
+  /* Visually hide the embed WITHOUT destroying the iframe or controller */
+  function hideEmbed(entry){
+    var emb = entry && entry.querySelector('.song-embed');
+    if (emb) emb.classList.remove('open');
   }
 
-  function collapseAll(except){
-    document.querySelectorAll('.song-embed.open').forEach(function(e){
-      var en = e.closest('.song-entry');
-      if (en && en !== except) collapseEntry(en);
-    });
+  /* Full teardown — called only when switching to a different track */
+  function nukeEntry(entry){
+    var emb = entry && entry.querySelector('.song-embed');
+    if (emb) { emb.classList.remove('open'); emb.innerHTML = ''; }
+    setBtn(entry, false);
   }
 
   function destroyController(){
-    if (window._spController) {
+    if (window._spController){
       try { window._spController.destroy(); } catch(e){}
       window._spController = null;
     }
@@ -1615,50 +1637,63 @@ document.querySelectorAll('.portfolio-modal-backdrop').forEach(bd=>{
     window._spTrackId = null;
   }
 
+  function collapseOthers(keepEntry){
+    document.querySelectorAll('.song-embed.open').forEach(function(emb){
+      var en = emb.closest('.song-entry');
+      if (en && en !== keepEntry) nukeEntry(en);
+    });
+  }
+
   function openEmbed(entry, trackId, songName, artistName){
     if (!entry || !trackId) return;
 
-    /* Same track already open? → just toggle play/pause */
-    if (window._spController && window._spTrackId === trackId && window._spEntry === entry) {
-      window._spController.togglePlay();
+    /* ── Same track: controller alive → just resume + re-show embed ── */
+    if (window._spController && window._spTrackId === trackId && window._spEntry === entry){
+      var emb = entry.querySelector('.song-embed');
+      if (emb) emb.classList.add('open');
+      window._spController.play();   /* always .play(), never togglePlay here */
+      setBtn(entry, true);
       return;
     }
 
-    /* Different track — tear down previous */
-    collapseAll(entry);
-    if (window._spEntry && window._spEntry !== entry) collapseEntry(window._spEntry);
+    /* ── Different track: full teardown of previous ── */
+    collapseOthers(entry);
+    if (window._spEntry && window._spEntry !== entry) nukeEntry(window._spEntry);
     destroyController();
 
-    window._spTitle  = songName  || '—';
-    window._spArtist = artistName || '—';
-    window._spEntry  = entry;
+    window._spTitle   = songName   || '—';
+    window._spArtist  = artistName || '—';
+    window._spEntry   = entry;
     window._spTrackId = trackId;
+    window._spPlaying = false;
 
     var embed = entry.querySelector('.song-embed');
     if (!embed) return;
     embed.innerHTML = '';
     embed.classList.add('open');
+    setBtn(entry, true);  /* optimistically show pause until ready */
 
-    if (_iframeAPI) {
-      /* Use iFrame API for full control */
+    if (_iframeAPI){
       var el = document.createElement('div');
       embed.appendChild(el);
       _iframeAPI.createController(el,
         { uri: 'spotify:track:' + trackId, width: '100%', height: 80 },
         function(controller){
           window._spController = controller;
+          /* Capture entry reference at creation time for safe closure use */
+          var capturedEntry = entry;
 
           controller.addListener('playback_update', function(state){
-            var paused = state && state.data && state.data.isPaused;
+            var paused = !!(state && state.data && state.data.isPaused);
             window._spPlaying = !paused;
-            if (paused) {
-              /* Collapse immediately — kills the "Get Spotify" upsell banner */
-              setPlayBtn(window._spEntry, 'play');
-              var emb = window._spEntry && window._spEntry.querySelector('.song-embed');
-              if (emb) { emb.classList.remove('open'); }
-              window._spPlaying = false;
+            if (paused){
+              /* Collapse embed visually but keep iframe + controller alive for resume */
+              setBtn(capturedEntry, false);
+              hideEmbed(capturedEntry);
             } else {
-              setPlayBtn(window._spEntry, 'pause');
+              setBtn(capturedEntry, true);
+              var emb = capturedEntry.querySelector('.song-embed');
+              if (emb && !emb.classList.contains('open')) emb.classList.add('open');
             }
           });
 
@@ -1668,14 +1703,13 @@ document.querySelectorAll('.portfolio-modal-backdrop').forEach(bd=>{
         }
       );
     } else {
-      /* Fallback: raw iframe when API script hasn't loaded yet */
+      /* Fallback: raw iframe (API not yet loaded) */
       var ifr = document.createElement('iframe');
       ifr.src = 'https://open.spotify.com/embed/track/' + trackId + '?utm_source=generator&theme=0';
       ifr.height = '80';
       ifr.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
       embed.appendChild(ifr);
     }
-    setPlayBtn(entry, 'pause');
   }
 
   /* ── Click handler ── */
@@ -1683,36 +1717,31 @@ document.querySelectorAll('.portfolio-modal-backdrop').forEach(bd=>{
     var btn = e.target.closest('.song-play-btn');
     if (!btn) return;
     e.stopPropagation();
-    var entry = btn.closest('.song-entry');
-    if (!entry) return;
-    var item = entry.querySelector('.song-item');
-    var trackId = item && item.dataset.trackId;
-    if (!trackId) return;
-    var songName   = (item.querySelector('.song-name')   || {}).textContent || '';
-    var artistName = (item.querySelector('.song-artist') || {}).textContent || '';
-    openEmbed(entry, trackId, songName, artistName);
+    var entry  = btn.closest('.song-entry'); if (!entry) return;
+    var item   = entry.querySelector('.song-item'); if (!item) return;
+    var trackId = item.dataset.trackId; if (!trackId) return;
+    var name    = (item.querySelector('.song-name')   || {}).textContent || '';
+    var artist  = (item.querySelector('.song-artist') || {}).textContent || '';
+    openEmbed(entry, trackId, name, artist);
   });
 
-  /* ── Expose state to mini player (getActive extension) ── */
+  /* ── Mini-player hook ── */
   window._getSpotifyActive = function(){
     if (!window._spPlaying || !window._spTitle) return null;
     return { type:'spotify', paused:false, title:window._spTitle, artist:window._spArtist };
   };
 
-  /* ── Collapse embeds when portfolio modal closes ── */
+  /* ── Clean up when portfolio modal closes ── */
   document.querySelectorAll('.pm-close').forEach(function(btn){
-    var orig = btn.onclick;
     btn.addEventListener('click', function(){
-      collapseAll(null);
+      if (window._spEntry) nukeEntry(window._spEntry);
       destroyController();
       window._spEntry = null;
     });
   });
 
-  /* ── Spotify iFrame API ready callback ── */
-  window.onSpotifyIframeApiReady = function(IFrameAPI){
-    _iframeAPI = IFrameAPI;
-  };
+  /* ── Spotify iFrame API ready ── */
+  window.onSpotifyIframeApiReady = function(IFrameAPI){ _iframeAPI = IFrameAPI; window._sharedSpotifyAPI = IFrameAPI; };
 
 })();
 
@@ -2703,6 +2732,222 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
 
 <!-- Spotify iFrame API — enables direct play/pause control of embeds -->
 <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+
+<script>
+/* ── Records strip — Dream Art style dual scroll + inline player ── */
+(function(){
+'use strict';
+
+var PLAY_SVG  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+var PAUSE_SVG = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+var BARS_N    = 90;
+
+var PROD = [
+  {id:'51lGnd0Lqq981SzhpnyBDR',name:'Love in the Night',artist:'Sandeep Srikumar'},
+  {id:'2tjLwUvMHCFspelKJ8seuX',name:'A Date',artist:'Tulakar Jha'},
+  {id:'2lARZtmbl4alHu1RYbP1iN',name:'Memory Lane',artist:'Tulakar Jha'},
+  {id:'1041ZvR9ic2OmsUhjzRXEv',name:'Aleyo Kadalo',artist:'Nahush Kumar & Thanusha K M'},
+  {id:'3lY4wZdNdFpbCsF21IKzHh',name:'Longing For Love',artist:'Rishabh Vyas'},
+  {id:'1PjldfYOfoKf4KU67lwab9',name:'Preethiya Gaali',artist:'Naveen Tejaswi'},
+  {id:'1yrHZmOvj2judI03w0wMft',name:'Do Pal',artist:'Aabshaar & Khoya Sitara'},
+  {id:'2X4pfBeENojyE99n4ZIdVk',name:'Stay In and Chill',artist:'Saroj Kashyap, Manohar Prasad & Nahush Kumar'}
+];
+var MIX = [
+  {id:'51lGnd0Lqq981SzhpnyBDR',name:'Love in the Night',artist:'Sandeep Srikumar'},
+  {id:'2tjLwUvMHCFspelKJ8seuX',name:'A Date',artist:'Tulakar Jha'},
+  {id:'2lARZtmbl4alHu1RYbP1iN',name:'Memory Lane',artist:'Tulakar Jha'},
+  {id:'5fGIRyQaPOocbeEeorF2zi',name:'Wajood',artist:'Aabshaar'},
+  {id:'1041ZvR9ic2OmsUhjzRXEv',name:'Aleyo Kadalo',artist:'Nahush Kumar & Thanusha K M'},
+  {id:'3lY4wZdNdFpbCsF21IKzHh',name:'Longing For Love',artist:'Rishabh Vyas'},
+  {id:'1PjldfYOfoKf4KU67lwab9',name:'Preethiya Gaali',artist:'Naveen Tejaswi'},
+  {id:'1yrHZmOvj2judI03w0wMft',name:'Do Pal',artist:'Aabshaar & Khoya Sitara'},
+  {id:'36MtUu5mEEj9AHmwMsNgsO',name:'Kaash',artist:'Shashwat Pandey'},
+  {id:'2X4pfBeENojyE99n4ZIdVk',name:'Stay In and Chill',artist:'Saroj Kashyap, Manohar Prasad & Nahush Kumar'}
+];
+
+/* Seeded consistent bar heights per track */
+function genBars(seed){
+  var s=0; for(var i=0;i<seed.length;i++) s=(s*31+seed.charCodeAt(i))>>>0;
+  var out=[];
+  for(var j=0;j<BARS_N;j++){s=(s*1664525+1013904223)>>>0; out.push(12+(s%78));}
+  return out;
+}
+function fmt(ms){var s=Math.floor((ms||0)/1000),m=Math.floor(s/60);return m+':'+(s%60<10?'0':'')+s%60;}
+
+var rpEl,rpArtEl,rpTitleEl,rpArtistEl,rpWaveEl,rpCurEl,rpDurEl,rpPpBtn,rpEmbedEl;
+var rcCtrl=null, rcActiveCard=null, rcDur=0;
+
+function setBtn(card,playing){
+  if(card) card.querySelector('.rc-play-ring').innerHTML=playing?PAUSE_SVG:PLAY_SVG;
+  if(rpPpBtn) rpPpBtn.innerHTML=playing?PAUSE_SVG:PLAY_SVG;
+}
+
+function updateWave(pos,dur){
+  rcDur=dur;
+  var pct=dur>0?pos/dur:0, n=Math.floor(pct*BARS_N);
+  var bars=rpWaveEl.querySelectorAll('.rp-bar');
+  for(var i=0;i<bars.length;i++) bars[i].classList.toggle('rp-played',i<n);
+  if(rpCurEl) rpCurEl.textContent=fmt(pos);
+  if(rpDurEl) rpDurEl.textContent=fmt(dur);
+}
+
+function openRecord(card,track){
+  if(rcActiveCard===card){
+    if(rcCtrl) rcCtrl.togglePlay();
+    return;
+  }
+  if(rcCtrl){try{rcCtrl.destroy();}catch(e){} rcCtrl=null;}
+  if(rcActiveCard){rcActiveCard.classList.remove('rc-active'); setBtn(rcActiveCard,false);}
+  rcActiveCard=card;
+  card.classList.add('rc-active');
+  setBtn(card,true);
+
+  rpTitleEl.textContent=track.name;
+  rpArtistEl.textContent=track.artist;
+  rpArtEl.style.backgroundImage='none';
+
+  /* Build waveform */
+  rpWaveEl.innerHTML='';
+  genBars(track.id).forEach(function(h){
+    var b=document.createElement('div');
+    b.className='rp-bar'; b.style.height=h+'%';
+    rpWaveEl.appendChild(b);
+  });
+  updateWave(0,0);
+
+  /* Show player, scroll into view */
+  rpEl.classList.add('rp-open');
+  setTimeout(function(){rpEl.scrollIntoView({behavior:'smooth',block:'nearest'});},80);
+
+  /* Album art — use cached value if card already loaded it, else fetch */
+  rpArtEl.style.backgroundImage='none';
+  var capturedCard=card, capturedId=track.id;
+  if(card._thumbUrl){
+    rpArtEl.style.backgroundImage='url('+card._thumbUrl+')';
+  } else {
+    fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/'+capturedId)
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d.thumbnail_url){
+          rpArtEl.style.backgroundImage='url('+d.thumbnail_url+')';
+          var art=capturedCard.querySelector('.record-art');
+          if(art&&!art.classList.contains('art-ready')){
+            var img=new Image();
+            img.onload=function(){art.style.backgroundImage='url('+d.thumbnail_url+')';art.classList.add('art-ready');};
+            img.src=d.thumbnail_url;
+          }
+          capturedCard._thumbUrl=d.thumbnail_url;
+        }
+      }).catch(function(){});
+  }
+
+  /* Spotify iFrame API controller */
+  function startCtrl(api){
+    rpEmbedEl.innerHTML='';
+    var el=document.createElement('div');
+    rpEmbedEl.appendChild(el);
+    api.createController(el,{uri:'spotify:track:'+track.id,width:'100%',height:80},function(ctrl){
+      rcCtrl=ctrl;
+      ctrl.addListener('playback_update',function(state){
+        if(!state||!state.data) return;
+        updateWave(state.data.position||0,state.data.duration||0);
+        var paused=state.data.isPaused;
+        setBtn(capturedCard,!paused);
+        if(paused){
+          /* Don't collapse — user may want to resume */
+        }
+      });
+      ctrl.addListener('ready',function(){ctrl.play();});
+    });
+  }
+
+  var api=window._sharedSpotifyAPI;
+  if(api){startCtrl(api);}
+  else{
+    var tries=0, poll=setInterval(function(){
+      tries++;
+      if(window._sharedSpotifyAPI){clearInterval(poll);startCtrl(window._sharedSpotifyAPI);}
+      else if(tries>40) clearInterval(poll);
+    },100);
+  }
+}
+
+function buildStrip(stripEl,tracks,delayOffset){
+  tracks.forEach(function(track,i){
+    var card=document.createElement('div');
+    card.className='record-card';
+    card.innerHTML='<div class="record-art"></div><div class="record-overlay"><div class="rc-play-ring">'+PLAY_SVG+'</div><div class="rc-meta"><div class="rc-name">'+track.name+'</div><div class="rc-artist">'+track.artist+'</div></div></div>';
+    card.addEventListener('click',function(){openRecord(card,track);});
+    stripEl.appendChild(card);
+    /* Staggered fetch — network only, cards already rendered */
+    setTimeout(function(){
+      var art=card.querySelector('.record-art');
+      fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/'+track.id)
+        .then(function(r){return r.json();})
+        .then(function(d){
+          if(!d.thumbnail_url) return;
+          /* Preload image before setting background so fade is clean */
+          var img=new Image();
+          img.onload=function(){
+            art.style.backgroundImage='url('+d.thumbnail_url+')';
+            art.classList.add('art-ready');
+          };
+          img.src=d.thumbnail_url;
+          /* Cache on card for player art reuse */
+          card._thumbUrl=d.thumbnail_url;
+        }).catch(function(){});
+    }, (delayOffset||0) + i*80);
+  });
+}
+
+function initParallax(s1,s2,section){
+  var tick=false;
+  function upd(){
+    var r=section.getBoundingClientRect(), prog=-(r.top-window.innerHeight*0.55);
+    s1.style.transform='translateX('+(prog*0.13)+'px)';
+    s2.style.transform='translateX('+(-prog*0.13)+'px)';
+    tick=false;
+  }
+  window.addEventListener('scroll',function(){if(!tick){requestAnimationFrame(upd);tick=true;}},{passive:true});
+  upd();
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  var s1=document.getElementById('recordsStrip1');
+  var s2=document.getElementById('recordsStrip2');
+  rpEl=document.getElementById('recordsPlayer');
+  rpArtEl=document.getElementById('rpArt');
+  rpTitleEl=document.getElementById('rpTitle');
+  rpArtistEl=document.getElementById('rpArtist');
+  rpWaveEl=document.getElementById('rpWave');
+  rpCurEl=document.getElementById('rpCurrent');
+  rpDurEl=document.getElementById('rpDuration');
+  rpPpBtn=document.getElementById('rpPp');
+  rpEmbedEl=document.getElementById('rpEmbed');
+  if(!s1||!s2||!rpEl) return;
+
+  buildStrip(s1,PROD,0);       /* row 1: fetches spread 0–560ms  */
+  buildStrip(s2,MIX,150);      /* row 2: fetches spread 150–870ms */
+  initParallax(s1,s2,document.getElementById('portfolio'));
+
+  /* Waveform seek */
+  rpWaveEl.addEventListener('click',function(e){
+    if(!rcCtrl||rcDur<=0) return;
+    var r=rpWaveEl.getBoundingClientRect();
+    rcCtrl.seek(Math.floor(((e.clientX-r.left)/r.width)*rcDur));
+  });
+  /* Play/pause */
+  rpPpBtn.addEventListener('click',function(){if(rcCtrl) rcCtrl.togglePlay();});
+  /* Close */
+  document.getElementById('rpClose').addEventListener('click',function(){
+    if(rcCtrl){try{rcCtrl.destroy();}catch(e){} rcCtrl=null;}
+    if(rcActiveCard){rcActiveCard.classList.remove('rc-active');setBtn(rcActiveCard,false);rcActiveCard=null;}
+    rpEl.classList.remove('rp-open');
+  });
+});
+
+})();
+</script>
 
 </body>
 </html>
