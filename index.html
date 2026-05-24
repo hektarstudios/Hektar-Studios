@@ -1738,39 +1738,41 @@ document.querySelectorAll('.play-btn[data-cf]').forEach(btn => {
     activeCF = { id, rawA, proA, raf: null, fading: false, side: 'raw', proStarted: false, paused: false };
 
     function tick() {
-      const duration = rawA.duration || proA.duration || 1;
+      /* Use the SHORTER of the two durations as the effective track length.
+         For p2 (Memory Lane) and m2 (Preethiya Gaali) the raw demo is longer
+         than the produced version. Without this, the crossfade would seek proA
+         past its end → browser fires 'ended' → stopAllCF() kills everything. */
+      const rawDur = rawA.duration;
+      const proDur = proA.duration;
+      const duration = (rawDur && proDur)
+        ? Math.min(rawDur, proDur)
+        : (rawDur || proDur || 1);
+
       /* Use whichever track is currently playing as the time reference */
       const ref = activeCF.side === 'hektar' ? proA : rawA;
-      const currentT = ref.currentTime;
+      const currentT = Math.min(ref.currentTime, duration); /* clamp to safe range */
       const playPct  = currentT / duration;
       const sv       = parseInt(document.getElementById(cfg.slider).value);
       const scrubPct = sv / 100;
       const shouldBeHektar = playPct >= scrubPct;
 
       /* ── Crossfade trigger ── */
-      /* The engine is a simple state machine: raw → transitioning → hektar → transitioning → raw.
-         No pre-warm. No sync loop. The 0.6s fade window gives the browser enough time to
-         buffer and start the target audio before it becomes audible.
-
-         Previous bugs were caused by:
-         1. Pre-warm + sync keeping proA "silently playing" — rapid slider drags caused
-            multiple seek() calls in quick succession, each aborting the previous play()
-            promise (Chrome AbortError). After 2-3 cycles the engine locked up.
-         2. function declarations inside if-blocks in tick() caused sloppy-mode hoisting
-            issues that could crash the RAF loop, killing ALL audio globally.
-         These are now eliminated by removing pre-warm/sync entirely. */
       if (!activeCF.fading) {
         if (shouldBeHektar && activeCF.side === 'raw') {
+          /* Guard: raw may have played past the produced version's end.
+             Clamp the seek time so proA is never seeked beyond its duration. */
+          const seekTarget = proDur ? Math.min(rawA.currentTime, proDur - 0.05) : rawA.currentTime;
           activeCF.side = 'transitioning';
-          /* Seek proA to rawA's position and play silently — crossfade ramps volume 0→1 */
-          proA.currentTime = rawA.currentTime;
+          proA.currentTime = seekTarget;
           proA.volume = 0;
           proA.play().catch(() => {});
           startCrossfade(activeCF, 'toHektar');
         } else if (!shouldBeHektar && activeCF.side === 'hektar') {
+          /* Guard: produced may have played past the raw version's end.
+             Clamp the seek time so rawA is never seeked beyond its duration. */
+          const seekTarget = rawDur ? Math.min(proA.currentTime, rawDur - 0.05) : proA.currentTime;
           activeCF.side = 'transitioning';
-          /* Seek rawA to proA's position and play silently — crossfade ramps volume 0→1 */
-          rawA.currentTime = proA.currentTime;
+          rawA.currentTime = seekTarget;
           rawA.volume = 0;
           rawA.play().catch(() => {});
           startCrossfade(activeCF, 'toRaw');
@@ -1799,8 +1801,9 @@ document.querySelectorAll('.crossfade-range').forEach(slider => {
     /* BUG FIX: was always reading rawA.currentTime even when side='hektar' (rawA paused/stale).
        Now picks the same reference audio that tick() uses. */
     const refAudio = activeCF.side === 'hektar' ? activeCF.proA : activeCF.rawA;
-    const duration = refAudio.duration || 1;
-    const playPct  = refAudio.currentTime / duration;
+    const rawD = activeCF.rawA.duration, proD = activeCF.proA.duration;
+    const duration = (rawD && proD) ? Math.min(rawD, proD) : (rawD || proD || 1);
+    const playPct  = Math.min(refAudio.currentTime, duration) / duration;
     renderWave(id, playPct, scrubPct);
   });
 });
@@ -1813,11 +1816,12 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
     const rect = wrap.getBoundingClientRect();
     const clickPct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     if (!activeCF || activeCF.id !== id) return; // only seek while playing
-    const duration = activeCF.rawA.duration || activeCF.proA.duration;
+    const rawD2 = activeCF.rawA.duration, proD2 = activeCF.proA.duration;
+    const duration = (rawD2 && proD2) ? Math.min(rawD2, proD2) : (rawD2 || proD2);
     if (!duration) return;
     const seekTime = clickPct * duration;
-    activeCF.rawA.currentTime = seekTime;
-    activeCF.proA.currentTime = seekTime;
+    activeCF.rawA.currentTime = rawD2 ? Math.min(seekTime, rawD2 - 0.05) : seekTime;
+    activeCF.proA.currentTime = proD2 ? Math.min(seekTime, proD2 - 0.05) : seekTime;
   });
 });
 
