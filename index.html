@@ -1747,54 +1747,29 @@ document.querySelectorAll('.play-btn[data-cf]').forEach(btn => {
       const scrubPct = sv / 100;
       const shouldBeHektar = playPct >= scrubPct;
 
-      /* ── Pre-warm: silently start proA ~1.2s before crossfade so Bluetooth buffers in time ── */
-      const timeToSwitch = (scrubPct - playPct) * duration;
-      if (activeCF.side === 'raw' && !activeCF.fading) {
-        if (!activeCF.proStarted && timeToSwitch <= 1.2 && timeToSwitch > 0) {
-          /* Start proA silently so it is buffered and playing by the time the fade fires */
-          activeCF.proStarted = true;
-          proA.currentTime = rawA.currentTime;
-          proA.play().catch(() => {});
-        }
-        /* FIX #1: if user drags slider back far enough, cancel the silent pre-warm.
-           Leaving proStarted=true when proA is stale causes toHektar to skip re-syncing
-           proA, which then plays from the wrong position or stays silently paused. */
-        if (activeCF.proStarted && timeToSwitch > 1.5) {
-          activeCF.proStarted = false;
-          proA.pause();
-          proA.volume = 0;
-        }
-      }
-
-      /* ── Sync: keep proA locked to rawA during the pre-warm window ── */
-      /* FIX #2: guard !proA.seeking — without this, the sync fires every frame and
-         continuously re-seeks proA while it is buffering, interrupting the play()
-         request each time (AbortError swallowed by .catch) and preventing proA from
-         ever actually starting. Each new .currentTime= also fires a spurious 'seeked'
-         event which is picked up by unrelated listeners. */
-      if (activeCF.proStarted && activeCF.side === 'raw' && !activeCF.fading
-          && !rawA.paused && !proA.paused && !proA.seeking) {
-        const drift = rawA.currentTime - proA.currentTime;
-        if (Math.abs(drift) > 0.12) proA.currentTime = rawA.currentTime;
-      }
-
       /* ── Crossfade trigger ── */
+      /* The engine is a simple state machine: raw → transitioning → hektar → transitioning → raw.
+         No pre-warm. No sync loop. The 0.6s fade window gives the browser enough time to
+         buffer and start the target audio before it becomes audible.
+
+         Previous bugs were caused by:
+         1. Pre-warm + sync keeping proA "silently playing" — rapid slider drags caused
+            multiple seek() calls in quick succession, each aborting the previous play()
+            promise (Chrome AbortError). After 2-3 cycles the engine locked up.
+         2. function declarations inside if-blocks in tick() caused sloppy-mode hoisting
+            issues that could crash the RAF loop, killing ALL audio globally.
+         These are now eliminated by removing pre-warm/sync entirely. */
       if (!activeCF.fading) {
         if (shouldBeHektar && activeCF.side === 'raw') {
           activeCF.side = 'transitioning';
-          /* FIX #3: always re-sync and re-call play() here, regardless of proStarted.
-             The pre-warm's play() can silently fail (e.g. the seek was still in flight
-             when play() was called, and the sync loop's re-seeks kept aborting it).
-             Re-seeking to rawA.currentTime and calling play() fresh is safe — if proA
-             was already playing at the right position the call is a harmless no-op. */
-          activeCF.proStarted = true;
+          /* Seek proA to rawA's position and play silently — crossfade ramps volume 0→1 */
           proA.currentTime = rawA.currentTime;
           proA.volume = 0;
           proA.play().catch(() => {});
           startCrossfade(activeCF, 'toHektar');
         } else if (!shouldBeHektar && activeCF.side === 'hektar') {
           activeCF.side = 'transitioning';
-          /* Resume rawA at proA's exact position before fading back into it */
+          /* Seek rawA to proA's position and play silently — crossfade ramps volume 0→1 */
           rawA.currentTime = proA.currentTime;
           rawA.volume = 0;
           rawA.play().catch(() => {});
