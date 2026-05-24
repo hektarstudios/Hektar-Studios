@@ -518,17 +518,18 @@
     .song-item-actions {
       display: flex; align-items: center; gap: 10px; flex-shrink: 0;
     }
+    /* Circular play/pause button — repositioned to left via JS */
     .song-play-btn {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: rgba(232,245,66,0.1); border: 1px solid rgba(232,245,66,0.3);
-      color: var(--yellow); font-size: 10px; letter-spacing: 1.5px;
-      text-transform: uppercase; padding: 5px 10px; border-radius: 2px;
-      cursor: pointer; transition: background 0.2s, border-color 0.2s;
-      white-space: nowrap; font-family: var(--font-body);
+      display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; min-width: 36px; border-radius: 50%;
+      border: 1.5px solid rgba(232,245,66,0.45);
+      background: transparent; color: var(--yellow);
+      cursor: pointer; flex-shrink: 0;
+      transition: background 0.18s, border-color 0.18s, transform 0.15s;
     }
-    .song-item.active .song-play-btn {
-      background: var(--yellow); color: var(--bg); border-color: var(--yellow);
-    }
+    .song-play-btn:hover { background: rgba(232,245,66,0.14); border-color: var(--yellow); transform: scale(1.08); }
+    .song-play-btn svg { width: 13px; height: 13px; fill: var(--yellow); pointer-events: none; display: block; }
+    .song-item.active .song-play-btn { background: var(--yellow); border-color: var(--yellow); }
     .song-item.active .song-play-btn svg { fill: var(--bg); }
     .song-spotify-ext {
       display: flex; align-items: center; color: rgba(232,245,66,0.55);
@@ -1545,49 +1546,174 @@ document.querySelectorAll('.portfolio-modal-backdrop').forEach(bd=>{
   bd.addEventListener('click',e=>{if(e.target===bd){bd.classList.remove('open');document.body.style.overflow='';}});
 });
 
-/* ── Spotify inline embed player ── */
+/* ── Spotify iFrame API embed player ── */
 (function(){
-  function closeAllEmbeds(except){
+
+  /* SVG icons */
+  const PLAY_SVG  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  const PAUSE_SVG = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+
+  /* ── Restructure DOM: move play circle to left, remove actions wrapper ── */
+  document.querySelectorAll('.song-item').forEach(function(item){
+    var actions = item.querySelector('.song-item-actions');
+    var playBtn = item.querySelector('.song-play-btn');
+    var spotifyExt = item.querySelector('.song-spotify-ext');
+    if (!playBtn) return;
+    /* Strip label text — circle shows only icon */
+    var label = playBtn.querySelector('.song-play-label');
+    if (label) label.remove();
+    /* Move play button to far left */
+    item.insertBefore(playBtn, item.firstChild);
+    /* Move Spotify ext link to far right */
+    if (spotifyExt) item.appendChild(spotifyExt);
+    /* Remove now-empty actions wrapper */
+    if (actions) actions.remove();
+  });
+
+  /* ── State ── */
+  window._spController   = null;  /* active Spotify iFrame API controller */
+  window._spTrackId      = null;
+  window._spPlaying      = false;
+  window._spTitle        = '';
+  window._spArtist       = '';
+  window._spEntry        = null;  /* DOM .song-entry currently open */
+  var _iframeAPI         = null;  /* Spotify IFrameAPI object */
+
+  function setPlayBtn(entry, state /* 'play'|'pause'|'idle' */){
+    var btn = entry && entry.querySelector('.song-play-btn');
+    var item = entry && entry.querySelector('.song-item');
+    if (!btn) return;
+    if (state === 'pause') {
+      btn.innerHTML = PAUSE_SVG;
+      if (item) item.classList.add('active');
+    } else {
+      btn.innerHTML = PLAY_SVG;
+      if (item) item.classList.remove('active');
+    }
+  }
+
+  function collapseEntry(entry){
+    if (!entry) return;
+    var embed = entry.querySelector('.song-embed');
+    if (embed) { embed.classList.remove('open'); embed.innerHTML = ''; }
+    setPlayBtn(entry, 'play');
+  }
+
+  function collapseAll(except){
     document.querySelectorAll('.song-embed.open').forEach(function(e){
-      if(e===except)return;
-      e.classList.remove('open');
-      var si=e.closest('.song-entry').querySelector('.song-item');
-      if(si)si.classList.remove('active');
-      var lbl=e.closest('.song-entry').querySelector('.song-play-label');
-      if(lbl)lbl.textContent='Play';
+      var en = e.closest('.song-entry');
+      if (en && en !== except) collapseEntry(en);
     });
   }
-  document.addEventListener('click',function(e){
-    var btn=e.target.closest('.song-play-btn');
-    if(!btn)return;
-    e.stopPropagation();
-    var entry=btn.closest('.song-entry');
-    if(!entry)return;
-    var item=entry.querySelector('.song-item');
-    var embed=entry.querySelector('.song-embed');
-    var label=btn.querySelector('.song-play-label');
-    var trackId=item&&item.dataset.trackId;
-    if(!trackId||!embed)return;
-    var isOpen=embed.classList.contains('open');
-    closeAllEmbeds(isOpen?null:embed);
-    if(isOpen){
-      embed.classList.remove('open');
-      if(item)item.classList.remove('active');
-      if(label)label.textContent='Play';
-    } else {
-      if(!embed.querySelector('iframe')){
-        var ifr=document.createElement('iframe');
-        ifr.src='https://open.spotify.com/embed/track/'+trackId+'?utm_source=generator&theme=0';
-        ifr.height='80';
-        ifr.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
-        ifr.setAttribute('loading','lazy');
-        embed.appendChild(ifr);
-      }
-      embed.classList.add('open');
-      if(item)item.classList.add('active');
-      if(label)label.textContent='Now Playing';
+
+  function destroyController(){
+    if (window._spController) {
+      try { window._spController.destroy(); } catch(e){}
+      window._spController = null;
     }
+    window._spPlaying = false;
+    window._spTrackId = null;
+  }
+
+  function openEmbed(entry, trackId, songName, artistName){
+    if (!entry || !trackId) return;
+
+    /* Same track already open? → just toggle play/pause */
+    if (window._spController && window._spTrackId === trackId && window._spEntry === entry) {
+      window._spController.togglePlay();
+      return;
+    }
+
+    /* Different track — tear down previous */
+    collapseAll(entry);
+    if (window._spEntry && window._spEntry !== entry) collapseEntry(window._spEntry);
+    destroyController();
+
+    window._spTitle  = songName  || '—';
+    window._spArtist = artistName || '—';
+    window._spEntry  = entry;
+    window._spTrackId = trackId;
+
+    var embed = entry.querySelector('.song-embed');
+    if (!embed) return;
+    embed.innerHTML = '';
+    embed.classList.add('open');
+
+    if (_iframeAPI) {
+      /* Use iFrame API for full control */
+      var el = document.createElement('div');
+      embed.appendChild(el);
+      _iframeAPI.createController(el,
+        { uri: 'spotify:track:' + trackId, width: '100%', height: 80 },
+        function(controller){
+          window._spController = controller;
+
+          controller.addListener('playback_update', function(state){
+            var paused = state && state.data && state.data.isPaused;
+            window._spPlaying = !paused;
+            if (paused) {
+              /* Collapse immediately — kills the "Get Spotify" upsell banner */
+              setPlayBtn(window._spEntry, 'play');
+              var emb = window._spEntry && window._spEntry.querySelector('.song-embed');
+              if (emb) { emb.classList.remove('open'); }
+              window._spPlaying = false;
+            } else {
+              setPlayBtn(window._spEntry, 'pause');
+            }
+          });
+
+          controller.addListener('ready', function(){
+            controller.play();
+          });
+        }
+      );
+    } else {
+      /* Fallback: raw iframe when API script hasn't loaded yet */
+      var ifr = document.createElement('iframe');
+      ifr.src = 'https://open.spotify.com/embed/track/' + trackId + '?utm_source=generator&theme=0';
+      ifr.height = '80';
+      ifr.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');
+      embed.appendChild(ifr);
+    }
+    setPlayBtn(entry, 'pause');
+  }
+
+  /* ── Click handler ── */
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.song-play-btn');
+    if (!btn) return;
+    e.stopPropagation();
+    var entry = btn.closest('.song-entry');
+    if (!entry) return;
+    var item = entry.querySelector('.song-item');
+    var trackId = item && item.dataset.trackId;
+    if (!trackId) return;
+    var songName   = (item.querySelector('.song-name')   || {}).textContent || '';
+    var artistName = (item.querySelector('.song-artist') || {}).textContent || '';
+    openEmbed(entry, trackId, songName, artistName);
   });
+
+  /* ── Expose state to mini player (getActive extension) ── */
+  window._getSpotifyActive = function(){
+    if (!window._spPlaying || !window._spTitle) return null;
+    return { type:'spotify', paused:false, title:window._spTitle, artist:window._spArtist };
+  };
+
+  /* ── Collapse embeds when portfolio modal closes ── */
+  document.querySelectorAll('.pm-close').forEach(function(btn){
+    var orig = btn.onclick;
+    btn.addEventListener('click', function(){
+      collapseAll(null);
+      destroyController();
+      window._spEntry = null;
+    });
+  });
+
+  /* ── Spotify iFrame API ready callback ── */
+  window.onSpotifyIframeApiReady = function(IFrameAPI){
+    _iframeAPI = IFrameAPI;
+  };
+
 })();
 
 /* ── Audio tabs ── */
@@ -2349,6 +2475,11 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
       const a   = row && row.querySelector('.track-artist') ? row.querySelector('.track-artist').textContent : '';
       return { type:'av', id:activeAV.id, paused:!!activeAV.paused, title:t||'—', artist:a||'—' };
     }
+    /* Spotify embed */
+    if (typeof window._getSpotifyActive === 'function') {
+      const sp = window._getSpotifyActive();
+      if (sp) return sp;
+    }
     return null;
   }
 
@@ -2370,6 +2501,10 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
   npPlay.addEventListener('click', (e) => {
     e.stopPropagation();
     const a = getActive(); if (!a) return;
+    if (a.type === 'spotify') {
+      if (window._spController) window._spController.togglePlay();
+      return;
+    }
     const sel = a.type === 'cf'
       ? '.play-btn[data-cf="'     + a.id + '"]'
       : '.play-btn[data-simple="' + a.id + '"]';
@@ -2565,6 +2700,9 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
   requestAnimationFrame(tick);
 })();
 </script>
+
+<!-- Spotify iFrame API — enables direct play/pause control of embeds -->
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 
 </body>
 </html>
