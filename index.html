@@ -1747,67 +1747,58 @@ document.querySelectorAll('.play-btn[data-cf]').forEach(btn => {
       const scrubPct = sv / 100;
       const shouldBeHektar = playPct >= scrubPct;
 
-      /* Start proA ~1.2s before crossfade fires so Bluetooth has time to buffer */
+      /* ── Pre-warm: silently start proA ~1.2s before crossfade so Bluetooth buffers in time ── */
       const timeToSwitch = (scrubPct - playPct) * duration;
-      if (!activeCF.proStarted && activeCF.side === 'raw' && timeToSwitch <= 1.2 && timeToSwitch > 0) {
-        activeCF.proStarted = true;
-        proA.currentTime = rawA.currentTime;
-        proA.play().catch(() => {});
+      if (activeCF.side === 'raw' && !activeCF.fading) {
+        if (!activeCF.proStarted && timeToSwitch <= 1.2 && timeToSwitch > 0) {
+          /* Start proA silently so it is buffered and playing by the time the fade fires */
+          activeCF.proStarted = true;
+          proA.currentTime = rawA.currentTime;
+          proA.play().catch(() => {});
+        }
+        /* FIX #1: if user drags slider back far enough, cancel the silent pre-warm.
+           Leaving proStarted=true when proA is stale causes toHektar to skip re-syncing
+           proA, which then plays from the wrong position or stays silently paused. */
+        if (activeCF.proStarted && timeToSwitch > 1.5) {
+          activeCF.proStarted = false;
+          proA.pause();
+          proA.volume = 0;
+        }
       }
-      /* BUG FIX: if slider dragged back out of the pre-warm zone, cancel the silent pre-warm
-         so proStarted doesn't stay true and block a clean re-init on the next approach */
-      if (activeCF.proStarted && activeCF.side === 'raw' && !activeCF.fading && timeToSwitch > 1.2) {
-        activeCF.proStarted = false;
-        proA.pause();
-        proA.volume = 0;
-      }
-      /* Sync audios only when both are playing */
-      if (activeCF.proStarted && !activeCF.fading && !activeCF.rawA.paused && !activeCF.proA.paused) {
+
+      /* ── Sync: keep proA locked to rawA during the pre-warm window ── */
+      /* FIX #2: guard !proA.seeking — without this, the sync fires every frame and
+         continuously re-seeks proA while it is buffering, interrupting the play()
+         request each time (AbortError swallowed by .catch) and preventing proA from
+         ever actually starting. Each new .currentTime= also fires a spurious 'seeked'
+         event which is picked up by unrelated listeners. */
+      if (activeCF.proStarted && activeCF.side === 'raw' && !activeCF.fading
+          && !rawA.paused && !proA.paused && !proA.seeking) {
         const drift = rawA.currentTime - proA.currentTime;
         if (Math.abs(drift) > 0.12) proA.currentTime = rawA.currentTime;
       }
-      /* Trigger crossfade in whichever direction is needed */
+
+      /* ── Crossfade trigger ── */
       if (!activeCF.fading) {
         if (shouldBeHektar && activeCF.side === 'raw') {
-          /* BUG FIX: seek proA first, then play + crossfade only after seeked fires.
-             Calling play() immediately after setting currentTime causes the browser to
-             abort the play request while seeking, silently failing via .catch(()=>{}).
-             This left proA paused with volume=1 → silence / wrong-track glitch. */
           activeCF.side = 'transitioning';
-          const cfSnap = activeCF;
-          const seekTarget = rawA.currentTime;
+          /* FIX #3: always re-sync and re-call play() here, regardless of proStarted.
+             The pre-warm's play() can silently fail (e.g. the seek was still in flight
+             when play() was called, and the sync loop's re-seeks kept aborting it).
+             Re-seeking to rawA.currentTime and calling play() fresh is safe — if proA
+             was already playing at the right position the call is a harmless no-op. */
+          activeCF.proStarted = true;
+          proA.currentTime = rawA.currentTime;
           proA.volume = 0;
-          function fireToHektar() {
-            if (activeCF !== cfSnap) return; /* was stopped mid-seek */
-            cfSnap.proStarted = true;
-            proA.play().catch(() => {});
-            startCrossfade(cfSnap, 'toHektar');
-          }
-          if (Math.abs(proA.currentTime - seekTarget) < 0.15) {
-            /* Already close enough — no seek needed, fire immediately */
-            fireToHektar();
-          } else {
-            proA.currentTime = seekTarget;
-            proA.addEventListener('seeked', fireToHektar, { once: true });
-          }
+          proA.play().catch(() => {});
+          startCrossfade(activeCF, 'toHektar');
         } else if (!shouldBeHektar && activeCF.side === 'hektar') {
-          /* BUG FIX: same seek-gate applied to toRaw — rawA was paused and needs to
-             seek to proA's current position before play() to avoid position mismatch. */
           activeCF.side = 'transitioning';
-          const cfSnap = activeCF;
-          const seekTarget = proA.currentTime;
+          /* Resume rawA at proA's exact position before fading back into it */
+          rawA.currentTime = proA.currentTime;
           rawA.volume = 0;
-          function fireToRaw() {
-            if (activeCF !== cfSnap) return;
-            rawA.play().catch(() => {});
-            startCrossfade(cfSnap, 'toRaw');
-          }
-          if (Math.abs(rawA.currentTime - seekTarget) < 0.15) {
-            fireToRaw();
-          } else {
-            rawA.currentTime = seekTarget;
-            rawA.addEventListener('seeked', fireToRaw, { once: true });
-          }
+          rawA.play().catch(() => {});
+          startCrossfade(activeCF, 'toRaw');
         }
       }
 
