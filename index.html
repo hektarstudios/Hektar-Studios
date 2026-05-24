@@ -1638,7 +1638,10 @@ function startCrossfade(cf, direction) {
   const FD = FADE_DURATION * 1000;
 
   function step(now) {
-    if (!activeCF || activeCF !== cf) return;
+    if (!activeCF || activeCF !== cf) {
+      cf.fading = false; /* BUG FIX: unlock the engine if this crossfade was abandoned */
+      return;
+    }
     const t = Math.min((now - startT) / FD, 1);
     const a = t * Math.PI / 2;
     if (direction === 'toHektar') {
@@ -1751,6 +1754,13 @@ document.querySelectorAll('.play-btn[data-cf]').forEach(btn => {
         proA.currentTime = rawA.currentTime;
         proA.play().catch(() => {});
       }
+      /* BUG FIX: if slider dragged back out of the pre-warm zone, cancel the silent pre-warm
+         so proStarted doesn't stay true and block a clean re-init on the next approach */
+      if (activeCF.proStarted && activeCF.side === 'raw' && !activeCF.fading && timeToSwitch > 1.2) {
+        activeCF.proStarted = false;
+        proA.pause();
+        proA.volume = 0;
+      }
       /* Sync audios only when both are playing */
       if (activeCF.proStarted && !activeCF.fading && !activeCF.rawA.paused && !activeCF.proA.paused) {
         const drift = rawA.currentTime - proA.currentTime;
@@ -1759,16 +1769,45 @@ document.querySelectorAll('.play-btn[data-cf]').forEach(btn => {
       /* Trigger crossfade in whichever direction is needed */
       if (!activeCF.fading) {
         if (shouldBeHektar && activeCF.side === 'raw') {
+          /* BUG FIX: seek proA first, then play + crossfade only after seeked fires.
+             Calling play() immediately after setting currentTime causes the browser to
+             abort the play request while seeking, silently failing via .catch(()=>{}).
+             This left proA paused with volume=1 → silence / wrong-track glitch. */
           activeCF.side = 'transitioning';
-          if (!activeCF.proStarted) { activeCF.proStarted = true; proA.currentTime = rawA.currentTime; proA.play().catch(()=>{}); }
-          startCrossfade(activeCF, 'toHektar');
+          const cfSnap = activeCF;
+          const seekTarget = rawA.currentTime;
+          proA.volume = 0;
+          function fireToHektar() {
+            if (activeCF !== cfSnap) return; /* was stopped mid-seek */
+            cfSnap.proStarted = true;
+            proA.play().catch(() => {});
+            startCrossfade(cfSnap, 'toHektar');
+          }
+          if (Math.abs(proA.currentTime - seekTarget) < 0.15) {
+            /* Already close enough — no seek needed, fire immediately */
+            fireToHektar();
+          } else {
+            proA.currentTime = seekTarget;
+            proA.addEventListener('seeked', fireToHektar, { once: true });
+          }
         } else if (!shouldBeHektar && activeCF.side === 'hektar') {
+          /* BUG FIX: same seek-gate applied to toRaw — rawA was paused and needs to
+             seek to proA's current position before play() to avoid position mismatch. */
           activeCF.side = 'transitioning';
-          /* Resume rawA (it was paused after toHektar) before fading back into it */
-          activeCF.rawA.currentTime = activeCF.proA.currentTime;
-          activeCF.rawA.volume = 0;
-          activeCF.rawA.play().catch(() => {});
-          startCrossfade(activeCF, 'toRaw');
+          const cfSnap = activeCF;
+          const seekTarget = proA.currentTime;
+          rawA.volume = 0;
+          function fireToRaw() {
+            if (activeCF !== cfSnap) return;
+            rawA.play().catch(() => {});
+            startCrossfade(cfSnap, 'toRaw');
+          }
+          if (Math.abs(rawA.currentTime - seekTarget) < 0.15) {
+            fireToRaw();
+          } else {
+            rawA.currentTime = seekTarget;
+            rawA.addEventListener('seeked', fireToRaw, { once: true });
+          }
         }
       }
 
@@ -1791,8 +1830,11 @@ document.querySelectorAll('.crossfade-range').forEach(slider => {
       renderWave(id, 0, scrubPct); return;
     }
     /* Live update while playing — the tick loop handles the actual crossfade */
-    const duration = activeCF.rawA.duration || 1;
-    const playPct  = activeCF.rawA.currentTime / duration;
+    /* BUG FIX: was always reading rawA.currentTime even when side='hektar' (rawA paused/stale).
+       Now picks the same reference audio that tick() uses. */
+    const refAudio = activeCF.side === 'hektar' ? activeCF.proA : activeCF.rawA;
+    const duration = refAudio.duration || 1;
+    const playPct  = refAudio.currentTime / duration;
     renderWave(id, playPct, scrubPct);
   });
 });
