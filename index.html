@@ -3087,12 +3087,15 @@ function initParallax(s1,s2,section){
   function update(){
     var scrollY  = window.scrollY || window.pageYOffset;
     var vpMid    = window.innerHeight / 2;
-    /* prog=0 when section center is at viewport center; positive = scrolled past */
     var prog = (scrollY + vpMid) - (sectionTop + sectionMid);
-    /* Clamp so off-screen value never produces absurd shifts */
-    var MAX = 220;
-    prog = Math.max(-MAX/0.18, Math.min(MAX/0.18, prog));
-    var shift = prog * 0.18;
+
+    /* Faster panning on smaller screens — cards are smaller so need more movement */
+    var w = window.innerWidth;
+    var factor = w <= 600 ? 0.38 : w <= 1024 ? 0.26 : 0.18;
+    var MAX    = w <= 600 ? 180  : w <= 1024 ? 200  : 220;
+
+    prog = Math.max(-MAX/factor, Math.min(MAX/factor, prog));
+    var shift = prog * factor;
     s1.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
     s2.style.transform = 'translateX('+(-shift).toFixed(2)+'px) translateZ(0)';
   }
