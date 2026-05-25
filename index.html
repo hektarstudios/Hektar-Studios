@@ -634,14 +634,20 @@
     .footer-credit{font-size:11px;color:var(--border);}
 
     /* ── Records strip section ── */
-    .records-outer{margin:0 -48px;overflow:hidden;}
+    .records-outer{margin:0 -48px;overflow:hidden;view-timeline-name:--records;view-timeline-axis:block;}
     .records-intro-block{padding:18px 48px 14px;}
     .records-intro-text{font-family:var(--font-serif);font-style:italic;font-size:clamp(15px,1.6vw,20px);color:var(--muted);line-height:1.5;}
     .records-overflow{overflow:visible;}
     .records-strip{display:flex;gap:3px;width:max-content;will-change:transform;transform:translateZ(0);backface-visibility:hidden;}
+    @keyframes hektar-r{from{transform:translateX(-160px)translateZ(0)}to{transform:translateX(160px)translateZ(0)}}
+    @keyframes hektar-l{from{transform:translateX(160px)translateZ(0)}to{transform:translateX(-160px)translateZ(0)}}
+    @supports (animation-timeline:scroll()){
+      #recordsStrip1{animation:hektar-r linear both;animation-timeline:--records;animation-range:entry 0% exit 100%;}
+      #recordsStrip2{animation:hektar-l linear both;animation-timeline:--records;animation-range:entry 0% exit 100%;}
+    }
     .record-card{position:relative;width:clamp(360px,32vw,480px);height:clamp(360px,32vw,480px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid var(--border);transition:border-color .25s;}
     .record-card:hover{border-color:rgba(232,245,66,0.45);}
-    .record-art{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .45s var(--transition),opacity .5s ease;opacity:0;}
+    .record-art{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .45s var(--transition),opacity .5s ease;opacity:0;transform:translateZ(0);}
     .record-art.art-ready{opacity:1;}
     .record-card:hover .record-art,.record-card.rc-active .record-art{transform:scale(1.05);}
     .record-overlay{position:absolute;inset:0;background:rgba(10,9,8,0.75);opacity:0;transition:opacity .22s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;}
@@ -707,13 +713,8 @@
       position:relative;width:clamp(280px,30vw,440px);
       aspect-ratio:16/9;flex-shrink:0;overflow:hidden;
       display:block;text-decoration:none;
-      contain:layout style paint;
     }
-    .film-reel-card img{
-      width:100%;height:100%;object-fit:cover;display:block;
-      will-change:transform;transform:translateZ(0);
-      transition:transform .4s ease;
-    }
+    .film-reel-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease;transform:translateZ(0);}
     .film-reel-track:hover .film-reel-card:hover img{transform:scale(1.04) translateZ(0);}
     .film-reel-over{
       position:absolute;inset:0;
@@ -749,7 +750,7 @@
     .ab-wave-card:hover .ab-wave-btn svg{fill:#000;}
     .see-all-btn{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);background:transparent;border:1px solid rgba(232,245,66,0.3);padding:10px 22px;cursor:pointer;font-family:var(--font-body);transition:border-color .2s,background .2s;}
     .see-all-btn:hover{background:rgba(232,245,66,0.07);border-color:var(--yellow);}
-    @media(max-width:768px){.film-reel-outer{margin:0 -20px;}.film-reel-card{width:clamp(220px,72vw,340px);}}
+    @media(max-width:768px){.film-reel-outer{margin:0 -20px;}.film-reel-card{width:calc(50vw - 2px);}}
 
     /* Full song list (see all) */
     .songs-full-list{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1);}
@@ -2588,6 +2589,11 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
       const sp = window._getSpotifyActive();
       if (sp) return sp;
     }
+    /* Audiobook preview */
+    if (typeof window._getAbActive === 'function') {
+      const ab = window._getAbActive();
+      if (ab) return ab;
+    }
     return null;
   }
 
@@ -2613,6 +2619,13 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
       if (window._spController) window._spController.togglePlay();
       return;
     }
+    if (a.type === 'audiobook') {
+      if (window._abAudio) {
+        if (window._abAudio.paused) window._abAudio.play().catch(()=>{});
+        else window._abAudio.pause();
+      }
+      return;
+    }
     const sel = a.type === 'cf'
       ? '.play-btn[data-cf="'     + a.id + '"]'
       : '.play-btn[data-simple="' + a.id + '"]';
@@ -2622,7 +2635,8 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
   npClose.addEventListener('click', () => {
     const a = getActive();
     if (a) {
-      if (a.type === 'cf' && typeof stopAllCF === 'function') stopAllCF();
+      if (a.type === 'audiobook' && window._abAudio){ window._abAudio.pause(); window._abPlaying=false; }
+    if (a.type === 'cf' && typeof stopAllCF === 'function') stopAllCF();
       if (a.type === 'av' && typeof stopAV    === 'function') stopAV();
     }
     np.classList.remove('visible');
@@ -2980,38 +2994,29 @@ function buildStrip(stripEl,tracks,delayOffset){
 }
 
 function initParallax(s1,s2,section){
+  /* CSS scroll-driven animation handles this natively when supported */
+  if(CSS && CSS.supports && CSS.supports('animation-timeline','scroll()')) return;
+
+  /* JS lerp fallback for Safari / older browsers */
   var tX1=0,cX1=0,tX2=0,cX2=0,rafId=null;
-  var FACTOR=0.18, LERP=0.055; /* LERP: lower=smoother lag, higher=snappier */
-
-  /* Remove transition — we drive every frame ourselves */
+  var FACTOR=0.18, LERP=0.1;
+  s1.style.animation='none'; s2.style.animation='none';
   s1.style.transition='none'; s2.style.transition='none';
-
   function calcTarget(){
     var r=section.getBoundingClientRect();
-    var prog=-(r.top - window.innerHeight*0.5);
+    var prog=-(r.top-window.innerHeight*0.5);
     tX1=prog*FACTOR; tX2=-prog*FACTOR;
   }
-
   function frame(){
-    cX1+=(tX1-cX1)*LERP;
-    cX2+=(tX2-cX2)*LERP;
-    s1.style.transform='translateX('+cX1.toFixed(3)+'px)';
-    s2.style.transform='translateX('+cX2.toFixed(3)+'px)';
-    /* Keep looping until visually settled */
-    if(Math.abs(tX1-cX1)>0.05||Math.abs(tX2-cX2)>0.05){
-      rafId=requestAnimationFrame(frame);
-    } else {
-      rafId=null;
-    }
+    cX1+=(tX1-cX1)*LERP; cX2+=(tX2-cX2)*LERP;
+    s1.style.transform='translateX('+cX1.toFixed(2)+'px) translateZ(0)';
+    s2.style.transform='translateX('+cX2.toFixed(2)+'px) translateZ(0)';
+    if(Math.abs(tX1-cX1)>0.05||Math.abs(tX2-cX2)>0.05){rafId=requestAnimationFrame(frame);}
+    else{rafId=null;}
   }
-
-  function onScroll(){
-    calcTarget();
-    if(!rafId) rafId=requestAnimationFrame(frame);
-  }
-
+  function onScroll(){calcTarget();if(!rafId)rafId=requestAnimationFrame(frame);}
   window.addEventListener('scroll',onScroll,{passive:true});
-  calcTarget(); frame(); /* prime on load */
+  calcTarget(); frame();
 }
 
 document.addEventListener('DOMContentLoaded',function(){
@@ -3156,6 +3161,16 @@ document.addEventListener('DOMContentLoaded',function(){
   });
 })();
 (function(){
+  /* Mini player state */
+  window._abAudio   = null;
+  window._abTitle   = '';
+  window._abArtist  = '';
+  window._abPlaying = false;
+  window._getAbActive = function(){
+    if(!window._abTitle || !window._abAudio) return null;
+    return {type:'audiobook', paused:window._abAudio.paused, title:window._abTitle, artist:window._abArtist};
+  };
+
   var AB_TRACKS = [
     {id:'ag1', avId:'avtrack-ag1', genre:'Abstract Art · Audio Guide', title:'We Don\'t End At Our Edges'},
     {id:'ag2', avId:'avtrack-ag2', genre:'Folk Art · Audio Guide',     title:'MAP Exhibit 1'},
@@ -3211,22 +3226,41 @@ document.addEventListener('DOMContentLoaded',function(){
     playBtn.addEventListener('click', function(e){
       e.stopPropagation();
       if(!audio) return;
-
-      /* Stop any other playing card */
       if(activeAudio && activeAudio !== audio){
-        activeAudio.pause();
-        activeAudio.currentTime = 0;
+        activeAudio.pause(); activeAudio.currentTime = 0;
         resetCard(activeBtn, activeBars);
+        window._abPlaying = false;
       }
-
       if(audio.paused){
         audio.play().catch(function(){});
         playBtn.innerHTML = PAUSE_SVG;
         activeAudio = audio; activeBtn = playBtn; activeBars = barEls;
+        /* Expose to mini player */
+        window._abAudio   = audio;
+        window._abTitle   = t.title;
+        window._abArtist  = t.genre;
+        window._abPlaying = true;
       } else {
         audio.pause();
         resetCard(playBtn, barEls);
         activeAudio = activeBtn = activeBars = null;
+        window._abPlaying = false;
+      }
+    });
+
+    /* Waveform seek — stopPropagation so card body click doesn't open modal */
+    var waveEl = card.querySelector('.ab-wave-bars');
+    waveEl.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(!audio || !(audio.duration > 0)) return;
+      var rect = waveEl.getBoundingClientRect();
+      var pct  = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audio.currentTime = pct * audio.duration;
+      var n = Math.floor(pct * BARS);
+      barEls.forEach(function(b,i){ b.classList.toggle('ab-played', i < n); });
+      /* Auto-play if not already playing */
+      if(audio.paused){
+        playBtn.click();
       }
     });
 
@@ -3240,10 +3274,13 @@ document.addEventListener('DOMContentLoaded',function(){
       audio.addEventListener('ended', function(){
         resetCard(playBtn, barEls);
         activeAudio = activeBtn = activeBars = null;
+        window._abPlaying = false; window._abAudio = null;
       });
+      audio.addEventListener('pause',  function(){ window._abPlaying = false; });
+      audio.addEventListener('playing', function(){ window._abPlaying = true; });
     }
 
-    /* Clicking card body (not play btn) opens full list modal */
+    /* Clicking card body (not play btn or wave) opens full list modal */
     card.querySelector('.ab-wave-body').addEventListener('click', function(){
       var modal = document.getElementById('pm-audio-services');
       if(modal){ modal.classList.add('open'); document.body.style.overflow='hidden'; }
