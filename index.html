@@ -634,15 +634,11 @@
     .footer-credit{font-size:11px;color:var(--border);}
 
     /* ── Records strip section ── */
-    .records-outer{margin:0 -48px;overflow:hidden;view-timeline-name:--records;view-timeline-axis:block;}
+    .records-outer{margin:0 -48px;overflow:hidden;}
     .records-intro-block{padding:18px 48px 14px;}
     .records-intro-text{font-family:var(--font-serif);font-style:italic;font-size:clamp(15px,1.6vw,20px);color:var(--muted);line-height:1.5;}
     .records-overflow{overflow:visible;}
     .records-strip{display:flex;gap:3px;width:max-content;will-change:transform;transform:translateZ(0);backface-visibility:hidden;}
-    @keyframes hektar-r{from{transform:translateX(-160px)translateZ(0)}to{transform:translateX(160px)translateZ(0)}}
-    @keyframes hektar-l{from{transform:translateX(160px)translateZ(0)}to{transform:translateX(-160px)translateZ(0)}}
-    @supports (animation-timeline:scroll()){
-      #recordsStrip1{animation:hektar-r linear both;animation-timeline:--records;animation-range:entry 0% exit 100%;}
       #recordsStrip2{animation:hektar-l linear both;animation-timeline:--records;animation-range:entry 0% exit 100%;}
     }
     .record-card{position:relative;width:clamp(360px,32vw,480px);height:clamp(360px,32vw,480px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid var(--border);transition:border-color .25s;}
@@ -750,7 +746,7 @@
     .ab-wave-card:hover .ab-wave-btn svg{fill:#000;}
     .see-all-btn{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);background:transparent;border:1px solid rgba(232,245,66,0.3);padding:10px 22px;cursor:pointer;font-family:var(--font-body);transition:border-color .2s,background .2s;}
     .see-all-btn:hover{background:rgba(232,245,66,0.07);border-color:var(--yellow);}
-    @media(max-width:768px){.film-reel-outer{margin:0 -20px;}.film-reel-card{width:calc(50vw - 2px);}}
+    @media(max-width:768px){.film-reel-outer{margin:0 -20px;}.film-reel-card{width:calc(60vw - 2px);}}
 
     /* Full song list (see all) */
     .songs-full-list{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1);}
@@ -869,6 +865,23 @@
   <link rel="stylesheet" href="bg.css" />
 
   <link rel="stylesheet" href="polish.css" />
+  <!-- Lenis smooth scroll (3.6KB) — the butter -->
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.23/dist/lenis.css">
+  <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js"></script>
+  <script>
+    /* Init Lenis before any other JS so scroll is smooth from frame 1 */
+    if(typeof Lenis !== 'undefined'){
+      window._lenis = new Lenis({
+        duration: 1.3,
+        easing: function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+        smoothWheel: true,
+        wheelMultiplier: 0.9,
+        touchMultiplier: 1.5,
+        syncTouch: false,
+      });
+      (function raf(t){ window._lenis.raf(t); requestAnimationFrame(raf); })(0);
+    }
+  </script>
 </head>
 <body>
 
@@ -1643,14 +1656,14 @@ pModal.addEventListener('click',e=>{if(e.target===pModal){pModal.classList.remov
 document.querySelectorAll('.portfolio-item').forEach(item=>{
   item.addEventListener('click',()=>{
     const m=document.getElementById('pm-'+item.dataset.portfolio);
-    if(m){m.classList.add('open');document.body.style.overflow='hidden';}
+    if(m){m.classList.add('open');document.body.style.overflow='hidden';if(window._lenis)window._lenis.stop();}
   });
 });
 document.querySelectorAll('.pm-close').forEach(btn=>{
   btn.addEventListener('click',()=>{btn.closest('.portfolio-modal-backdrop').classList.remove('open');document.body.style.overflow='';stopAllCF();stopAV();});
 });
 document.querySelectorAll('.portfolio-modal-backdrop').forEach(bd=>{
-  bd.addEventListener('click',e=>{if(e.target===bd){bd.classList.remove('open');document.body.style.overflow='';}});
+  bd.addEventListener('click',e=>{if(e.target===bd){bd.classList.remove('open');document.body.style.overflow='';if(window._lenis)window._lenis.start();}});
 });
 
 /* ── Spotify iFrame API embed player ── */
@@ -2635,8 +2648,20 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
   npClose.addEventListener('click', () => {
     const a = getActive();
     if (a) {
-      if (a.type === 'audiobook' && window._abAudio){ window._abAudio.pause(); window._abPlaying=false; }
-    if (a.type === 'cf' && typeof stopAllCF === 'function') stopAllCF();
+      if (a.type === 'audiobook'){
+        if(window._abAudio){ window._abAudio.pause(); }
+        window._abAudio = null; window._abPlaying = false; /* nulling makes getActive return null */
+      }
+      if (a.type === 'spotify'){
+        window._spPlaying = false;
+        if(window._spController){ try{window._spController.pause();}catch(e){} }
+        if(window.rcCtrl){ try{window.rcCtrl.pause();}catch(e){} }
+        /* Collapse records player */
+        var rp = document.getElementById('recordsPlayer');
+        if(rp) rp.classList.remove('rp-open');
+        if(window._spEntry) window._spEntry.classList.remove('rc-active');
+      }
+      if (a.type === 'cf' && typeof stopAllCF === 'function') stopAllCF();
       if (a.type === 'av' && typeof stopAV    === 'function') stopAV();
     }
     np.classList.remove('visible');
@@ -2994,29 +3019,29 @@ function buildStrip(stripEl,tracks,delayOffset){
 }
 
 function initParallax(s1,s2,section){
-  /* CSS scroll-driven animation handles this natively when supported */
-  if(CSS && CSS.supports && CSS.supports('animation-timeline','scroll()')) return;
-
-  /* JS lerp fallback for Safari / older browsers */
-  var tX1=0,cX1=0,tX2=0,cX2=0,rafId=null;
-  var FACTOR=0.18, LERP=0.1;
+  /* Disable any lingering CSS animation on strips */
   s1.style.animation='none'; s2.style.animation='none';
   s1.style.transition='none'; s2.style.transition='none';
-  function calcTarget(){
+
+  function update(){
     var r=section.getBoundingClientRect();
-    var prog=-(r.top-window.innerHeight*0.5);
-    tX1=prog*FACTOR; tX2=-prog*FACTOR;
+    var prog=-(r.top - window.innerHeight*0.5);
+    s1.style.transform='translateX('+(prog*0.2)+'px) translateZ(0)';
+    s2.style.transform='translateX('+(-prog*0.2)+'px) translateZ(0)';
   }
-  function frame(){
-    cX1+=(tX1-cX1)*LERP; cX2+=(tX2-cX2)*LERP;
-    s1.style.transform='translateX('+cX1.toFixed(2)+'px) translateZ(0)';
-    s2.style.transform='translateX('+cX2.toFixed(2)+'px) translateZ(0)';
-    if(Math.abs(tX1-cX1)>0.05||Math.abs(tX2-cX2)>0.05){rafId=requestAnimationFrame(frame);}
-    else{rafId=null;}
+
+  if(window._lenis){
+    /* Lenis already smooths scroll — direct update gives perfect butter */
+    window._lenis.on('scroll', update);
+  } else {
+    /* Fallback: passive scroll + single RAF per event */
+    var tid=null;
+    window.addEventListener('scroll',function(){
+      if(tid) return;
+      tid=requestAnimationFrame(function(){ update(); tid=null; });
+    },{passive:true});
   }
-  function onScroll(){calcTarget();if(!rafId)rafId=requestAnimationFrame(frame);}
-  window.addEventListener('scroll',onScroll,{passive:true});
-  calcTarget(); frame();
+  update(); /* prime on load */
 }
 
 document.addEventListener('DOMContentLoaded',function(){
