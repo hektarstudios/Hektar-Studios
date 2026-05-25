@@ -1353,7 +1353,7 @@
           <button class="rp-x" id="rpClose" aria-label="Close player">×</button>
         </div>
       </div>
-      <div id="rpEmbed" style="position:absolute;top:0;left:0;width:100%;height:80px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden;"></div>
+      <div id="rpEmbed" style="position:absolute;top:0;left:0;width:100%;height:80px;opacity:0.001;pointer-events:none;z-index:-1;overflow:hidden;"></div>
     </div>
     <div class="records-overflow" style="margin-top:2px;"><div class="records-strip" id="recordsStrip2"></div></div>
     <div style="text-align:center;margin-top:20px;">
@@ -3085,20 +3085,38 @@ function initParallax(s1,s2,section){
   }
 
   function update(){
-    var scrollY  = window.scrollY || window.pageYOffset;
-    var vpMid    = window.innerHeight / 2;
-    var prog = (scrollY + vpMid) - (sectionTop + sectionMid);
+    var scrollY = window.scrollY || window.pageYOffset;
+    var vpMid   = window.innerHeight / 2;
+    var prog    = (scrollY + vpMid) - (sectionTop + sectionMid);
+    var w       = window.innerWidth;
+    var shift;
 
-    var w = window.innerWidth;
-    /* Higher factor on small screens so smaller cards still traverse visibly */
-    var factor = w <= 600 ? 0.6 : w <= 1024 ? 0.3 : 0.18;
-    var MAX    = w <= 600 ? 380 : w <= 1024 ? 250 : 220;
+    if(w <= 600){
+      /* ── Mobile: normalized sweep — row1 and row2 always show useful content ──
+         Row 1: starts at translateX=0 (song 1 at left edge), pans LEFT → song 1 exits left
+         Row 2: starts at translateX=-maxShift (last song at right edge), pans RIGHT → last song exits right
+         Together they reveal ALL 10 songs across the scroll. Speed=1.6 for fast panning. */
+      var totalProg  = vpMid + sectionMid;
+      var normalized = 0.5 + (prog * 1.6) / (2 * totalProg);
+      normalized     = Math.max(0, Math.min(1, normalized));
 
-    prog = Math.max(-MAX/factor, Math.min(MAX/factor, prog));
-    var shift = prog * factor;
-    /* Opposite directions on ALL screen sizes — consistent cinematic effect */
-    s1.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
-    s2.style.transform = 'translateX('+(-shift).toFixed(2)+'px) translateZ(0)';
+      /* Compute actual card width and max useful shift at runtime */
+      var cardW    = Math.round(w * 0.58);          /* ~58vw card */
+      var maxShift = Math.max(180, 5*cardW + 4*3 - w); /* strip - viewport */
+
+      var r1 = -(maxShift * normalized);        /* 0 → -maxShift  (pans left)  */
+      var r2 = -(maxShift * (1 - normalized));  /* -maxShift → 0  (pans right) */
+      s1.style.transform = 'translateX('+r1.toFixed(2)+'px) translateZ(0)';
+      s2.style.transform = 'translateX('+r2.toFixed(2)+'px) translateZ(0)';
+    } else {
+      /* Tablet/Desktop: classic opposite-direction parallax */
+      var factor = w <= 1024 ? 0.3 : 0.18;
+      var MAX    = w <= 1024 ? 250 : 220;
+      prog  = Math.max(-MAX/factor, Math.min(MAX/factor, prog));
+      shift = prog * factor;
+      s1.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
+      s2.style.transform = 'translateX('+(-shift).toFixed(2)+'px) translateZ(0)';
+    }
   }
 
   /* Measure after full load (images affect layout, so measure at window.load) */
