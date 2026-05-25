@@ -634,16 +634,19 @@
     .footer-credit{font-size:11px;color:var(--border);}
 
     /* ── Records strip section ── */
-    .records-outer{margin:0 -48px;overflow:hidden;}
+    .records-outer{
+      margin:0 -48px;
+      overflow:hidden;
+      -webkit-mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);
+      mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);
+    }
     .records-intro-block{padding:18px 48px 14px;}
     .records-intro-text{font-family:var(--font-serif);font-style:italic;font-size:clamp(15px,1.6vw,20px);color:var(--muted);line-height:1.5;}
     .records-overflow{overflow:visible;}
-    .records-strip{display:flex;gap:3px;width:max-content;will-change:transform;transform:translateZ(0);backface-visibility:hidden;}
-      #recordsStrip2{animation:hektar-l linear both;animation-timeline:--records;animation-range:entry 0% exit 100%;}
-    }
-    .record-card{position:relative;width:clamp(360px,32vw,480px);height:clamp(360px,32vw,480px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid rgba(232,245,66,0.08);transition:border-color .25s;}
+    .records-strip{display:flex;gap:3px;width:max-content;}
+    .record-card{position:relative;width:clamp(360px,32vw,480px);height:clamp(360px,32vw,480px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid rgba(232,245,66,0.15);transition:border-color .25s;}
     .record-card:hover{border-color:rgba(232,245,66,0.45);}
-    .record-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-hero);font-size:clamp(60px,7vw,100px);color:rgba(232,245,66,0.07);line-height:1;user-select:none;pointer-events:none;}
+    .record-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-hero);font-size:clamp(60px,7vw,100px);color:rgba(232,245,66,0.12);line-height:1;user-select:none;pointer-events:none;}
     .record-art{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .45s var(--transition),opacity .5s ease;opacity:0;transform:translateZ(0);}
     .record-art.art-ready{opacity:1;}
     .record-card:hover .record-art,.record-card.rc-active .record-art{transform:scale(1.05);}
@@ -3056,20 +3059,25 @@ function initParallax(s1,s2,section){
     update();
   }
 
-  if(document.readyState==='complete'){ init(); }
-  else { window.addEventListener('load', init); }
+  /* Start strips at zero — no offset until actual scroll happens */
+  s1.style.transform = 'none';
+  s2.style.transform = 'none';
 
-  window.addEventListener('resize', function(){ measure(); update(); }, {passive:true});
-
-  if(window._lenis){
-    window._lenis.on('scroll', update);
-  } else {
-    var tid=null;
-    window.addEventListener('scroll',function(){
-      if(tid) return;
-      tid=requestAnimationFrame(function(){ update(); tid=null; });
-    },{passive:true});
+  /* Measure + wire up after full load */
+  function setup(){
+    measure();
+    if(window._lenis){
+      window._lenis.on('scroll', update);
+    } else {
+      window.addEventListener('scroll', function(){
+        requestAnimationFrame(update);
+      },{passive:true});
+    }
+    window.addEventListener('resize', function(){ measure(); },{passive:true});
   }
+
+  if(document.readyState==='complete'){ setup(); }
+  else { window.addEventListener('load', setup); }
 }
 
 document.addEventListener('DOMContentLoaded',function(){
