@@ -1340,7 +1340,7 @@
           <button class="rp-x" id="rpClose" aria-label="Close player">×</button>
         </div>
       </div>
-      <div id="rpEmbed" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;top:-999px;"></div>
+      <div id="rpEmbed" style="position:absolute;bottom:0;left:0;width:100%;height:80px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden;"></div>
     </div>
     <div class="records-overflow" style="margin-top:2px;"><div class="records-strip" id="recordsStrip2"></div></div>
     <div style="text-align:center;margin-top:20px;">
@@ -2986,7 +2986,8 @@ function openRecord(card,track){
     rpEmbedEl.innerHTML='';
     var el=document.createElement('div');
     rpEmbedEl.appendChild(el);
-    api.createController(el,{uri:'spotify:track:'+track.id,width:'100%',height:80},function(ctrl){
+    /* width/height must be explicit — 100% of a small container breaks Spotify's audio init */
+    api.createController(el,{uri:'spotify:track:'+track.id,width:300,height:80},function(ctrl){
       rcCtrl=ctrl;
       ctrl.addListener('playback_update',function(state){
         if(!state||!state.data) return;
