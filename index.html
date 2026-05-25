@@ -648,6 +648,13 @@
       color:var(--cream);
       line-height:1.15;
       text-transform:uppercase;
+      display:flex;align-items:center;gap:14px;
+    }
+    .records-intro-text::before{
+      content:'';display:inline-block;
+      width:28px;height:3px;
+      background:var(--yellow);
+      flex-shrink:0;
     }
     .records-overflow{overflow:visible;}
     .records-strip{display:flex;gap:3px;width:max-content;}
