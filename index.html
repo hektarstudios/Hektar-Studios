@@ -640,8 +640,15 @@
       -webkit-mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);
       mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);
     }
-    .records-intro-block{padding:18px 48px 14px;}
-    .records-intro-text{font-family:var(--font-serif);font-style:italic;font-size:clamp(15px,1.6vw,20px);color:var(--muted);line-height:1.5;}
+    .records-intro-block{padding:24px 48px 20px;}
+    .records-intro-text{
+      font-family:'Bebas Neue','Arial Black',sans-serif;
+      font-size:clamp(24px,3.2vw,48px);
+      letter-spacing:3px;
+      color:var(--cream);
+      line-height:1.15;
+      text-transform:uppercase;
+    }
     .records-overflow{overflow:visible;}
     .records-strip{display:flex;gap:3px;width:max-content;}
     .record-card{position:relative;width:clamp(360px,32vw,480px);height:clamp(360px,32vw,480px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid rgba(232,245,66,0.15);transition:border-color .25s;}
@@ -692,9 +699,9 @@
     /* ── Film BGM 2×2 + Audiobooks inline sections ── */
     .subsec{border-top:1px solid var(--border);padding-top:32px;}
     .subsec-hd{margin-bottom:20px;}
-    .subsec-label{font-family:var(--font-hero);font-size:clamp(18px,2.5vw,30px);text-transform:uppercase;color:var(--cream);letter-spacing:1px;display:block;margin-bottom:5px;}
+    .subsec-label{font-family:'Bebas Neue','Arial Black',sans-serif;font-size:clamp(24px,3vw,44px);text-transform:uppercase;color:var(--cream);letter-spacing:4px;display:block;margin-bottom:6px;}
     .subsec-label::before{content:'';display:inline-block;width:28px;height:3px;background:var(--yellow);vertical-align:middle;margin-right:12px;margin-bottom:3px;}
-    .subsec-sub{font-family:var(--font-serif);font-style:italic;font-size:clamp(13px,1.4vw,16px);color:var(--muted);}
+    .subsec-sub{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:clamp(16px,1.6vw,22px);color:var(--cream);opacity:.75;letter-spacing:.3px;}
     /* Film reel — CSS animation on compositor thread, zero JS in loop */
     @keyframes filmReel{from{transform:translateX(0)}to{transform:translateX(-33.333%)}}
     .film-reel-outer{
@@ -871,6 +878,10 @@
   <link rel="stylesheet" href="bg.css" />
 
   <link rel="stylesheet" href="polish.css" />
+  <!-- Display font for sub-section headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&display=swap" rel="stylesheet">
   <!-- Lenis smooth scroll (3.6KB) — the butter -->
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.23/dist/lenis.css">
   <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js"></script>
