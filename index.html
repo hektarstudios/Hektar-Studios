@@ -639,7 +639,7 @@
     .records-intro-text{font-family:var(--font-serif);font-style:italic;font-size:clamp(15px,1.6vw,20px);color:var(--muted);line-height:1.5;}
     .records-overflow{overflow:visible;}
     .records-strip{display:flex;gap:3px;width:max-content;will-change:transform;transition:transform 0ms linear;}
-    .record-card{position:relative;width:clamp(260px,26vw,400px);height:clamp(260px,26vw,400px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid var(--border);transition:border-color .25s;}
+    .record-card{position:relative;width:clamp(360px,32vw,480px);height:clamp(360px,32vw,480px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid var(--border);transition:border-color .25s;}
     .record-card:hover{border-color:rgba(232,245,66,0.45);}
     .record-art{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .45s var(--transition),opacity .5s ease;opacity:0;}
     .record-art.art-ready{opacity:1;}
@@ -684,16 +684,19 @@
     }
 
     /* ── Film BGM 2×2 + Audiobooks inline sections ── */
+    .subsec{border-top:1px solid var(--border);padding-top:32px;}
     .subsec-hd{margin-bottom:20px;}
     .subsec-label{font-family:var(--font-hero);font-size:clamp(18px,2.5vw,30px);text-transform:uppercase;color:var(--cream);letter-spacing:1px;display:block;margin-bottom:5px;}
+    .subsec-label::before{content:'';display:inline-block;width:28px;height:3px;background:var(--yellow);vertical-align:middle;margin-right:12px;margin-bottom:3px;}
     .subsec-sub{font-family:var(--font-serif);font-style:italic;font-size:clamp(13px,1.4vw,16px);color:var(--muted);}
     .film-2x2{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+    .film-2x2 .yt-thumb{max-height:180px;object-fit:cover;width:100%;}
+    .film-2x2 .yt-card{aspect-ratio:unset;}
     /* Audiobook preview cards */
     .ab-preview-grid{display:flex;flex-direction:column;gap:2px;margin-bottom:14px;}
     .ab-wave-card{background:var(--bg-card);border:1px solid var(--border);display:flex;align-items:center;overflow:hidden;cursor:pointer;transition:border-color .22s;}
     .ab-wave-card:hover{border-color:rgba(232,245,66,0.4);}
-    .ab-wave-sq{width:76px;height:76px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(232,245,66,0.05);border-right:1px solid var(--border);}
-    .ab-wave-sq svg{width:22px;height:22px;stroke:rgba(232,245,66,0.55);stroke-width:1.5;fill:none;}
+    /* .ab-wave-sq removed — play button now on right, body fills left */
     .ab-wave-body{flex:1;padding:12px 16px;min-width:0;}
     .ab-wave-genre{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
     .ab-wave-title{font-family:var(--font-hero);font-size:13px;text-transform:uppercase;color:var(--cream);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px;}
@@ -707,7 +710,7 @@
     .ab-wave-card:hover .ab-wave-btn svg{fill:#000;}
     .see-all-btn{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);background:transparent;border:1px solid rgba(232,245,66,0.3);padding:10px 22px;cursor:pointer;font-family:var(--font-body);transition:border-color .2s,background .2s;}
     .see-all-btn:hover{background:rgba(232,245,66,0.07);border-color:var(--yellow);}
-    @media(max-width:768px){.film-2x2{grid-template-columns:1fr;}.ab-wave-sq{width:60px;height:60px;}}
+    @media(max-width:768px){.film-2x2{grid-template-columns:1fr;}}
 
     /* Section wave decorations */
     .sec-wave{
@@ -2984,9 +2987,9 @@ document.addEventListener('DOMContentLoaded',function(){
 /* ── Audiobook preview cards ── */
 (function(){
   var AB_TRACKS = [
-    {id:'ag1', genre:'Abstract Art · Audio Guide', title:'We Don\'t End At Our Edges', played:0.4},
-    {id:'ag2', genre:'Folk Art · Audio Guide',     title:'MAP Exhibit 1',              played:0.0},
-    {id:'ag3', genre:'Folk Art · Audio Guide',     title:'Ticket Tika Chaap Exhibit',  played:0.0}
+    {id:'ag1', avId:'avtrack-ag1', genre:'Abstract Art · Audio Guide', title:'We Don\'t End At Our Edges'},
+    {id:'ag2', avId:'avtrack-ag2', genre:'Folk Art · Audio Guide',     title:'MAP Exhibit 1'},
+    {id:'ag3', avId:'avtrack-ag3', genre:'Folk Art · Audio Guide',     title:'Ticket Tika Chaap Exhibit'}
   ];
   var BARS = 60;
 
@@ -2995,24 +2998,32 @@ document.addEventListener('DOMContentLoaded',function(){
     var out=[]; for(var j=0;j<n;j++){s=(s*1664525+1013904223)>>>0; out.push(10+(s%72));} return out;
   }
 
-  var MIC_SVG = '<svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
-  var PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PLAY_SVG  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE_SVG = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 
   var grid = document.getElementById('abPreviewGrid');
   var seeAllBtn = document.getElementById('seeAllAudio');
   if(!grid) return;
 
+  var activeAudio = null;
+  var activeBtn   = null;
+  var activeBars  = null;
+
+  function resetCard(btn, bars){
+    if(btn)  btn.innerHTML = PLAY_SVG;
+    if(bars) bars.forEach(function(b){ b.classList.remove('ab-played'); });
+  }
+
   AB_TRACKS.forEach(function(t){
-    var bars = seeded(t.id, BARS);
-    var playedN = Math.floor(t.played * BARS);
-    var barsHtml = bars.map(function(h,i){
-      return '<div class="ab-wave-bar'+(i<playedN?' ab-played':'')+'" style="height:'+h+'%"></div>';
+    var barHeights = seeded(t.id, BARS);
+    var barsHtml   = barHeights.map(function(h){
+      return '<div class="ab-wave-bar" style="height:'+h+'%"></div>';
     }).join('');
 
     var card = document.createElement('div');
     card.className = 'ab-wave-card';
+    /* Layout: body left (flex:1) | play button right */
     card.innerHTML =
-      '<div class="ab-wave-sq">'+MIC_SVG+'</div>'+
       '<div class="ab-wave-body">'+
         '<div class="ab-wave-genre">'+t.genre+'</div>'+
         '<div class="ab-wave-title">'+t.title+'</div>'+
@@ -3020,15 +3031,56 @@ document.addEventListener('DOMContentLoaded',function(){
       '</div>'+
       '<div class="ab-wave-ctrl"><div class="ab-wave-btn">'+PLAY_SVG+'</div></div>';
 
-    /* Clicking card or play btn opens the full audio modal */
-    card.addEventListener('click', function(){
+    grid.appendChild(card);
+
+    var playBtn = card.querySelector('.ab-wave-btn');
+    var barEls  = Array.prototype.slice.call(card.querySelectorAll('.ab-wave-bar'));
+    var audio   = document.getElementById(t.avId);
+
+    /* Play button — plays audio directly, no modal */
+    playBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(!audio) return;
+
+      /* Stop any other playing card */
+      if(activeAudio && activeAudio !== audio){
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+        resetCard(activeBtn, activeBars);
+      }
+
+      if(audio.paused){
+        audio.play().catch(function(){});
+        playBtn.innerHTML = PAUSE_SVG;
+        activeAudio = audio; activeBtn = playBtn; activeBars = barEls;
+      } else {
+        audio.pause();
+        resetCard(playBtn, barEls);
+        activeAudio = activeBtn = activeBars = null;
+      }
+    });
+
+    /* Live waveform progress */
+    if(audio){
+      audio.addEventListener('timeupdate', function(){
+        var pct = audio.duration > 0 ? audio.currentTime / audio.duration : 0;
+        var n   = Math.floor(pct * BARS);
+        barEls.forEach(function(b, i){ b.classList.toggle('ab-played', i < n); });
+      });
+      audio.addEventListener('ended', function(){
+        resetCard(playBtn, barEls);
+        activeAudio = activeBtn = activeBars = null;
+      });
+    }
+
+    /* Clicking card body (not play btn) opens full list modal */
+    card.querySelector('.ab-wave-body').addEventListener('click', function(){
       var modal = document.getElementById('pm-audio-services');
       if(modal){ modal.classList.add('open'); document.body.style.overflow='hidden'; }
     });
-    grid.appendChild(card);
   });
 
-  /* See all button opens the same modal */
+  /* See all button opens the modal */
   if(seeAllBtn){
     seeAllBtn.addEventListener('click', function(){
       var modal = document.getElementById('pm-audio-services');
