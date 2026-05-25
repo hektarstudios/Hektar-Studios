@@ -1353,7 +1353,7 @@
           <button class="rp-x" id="rpClose" aria-label="Close player">×</button>
         </div>
       </div>
-      <div id="rpEmbed" style="position:absolute;bottom:0;left:0;width:100%;height:80px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden;"></div>
+      <div id="rpEmbed" style="position:absolute;top:0;left:0;width:100%;height:80px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden;"></div>
     </div>
     <div class="records-overflow" style="margin-top:2px;"><div class="records-strip" id="recordsStrip2"></div></div>
     <div style="text-align:center;margin-top:20px;">
@@ -3089,15 +3089,25 @@ function initParallax(s1,s2,section){
     var vpMid    = window.innerHeight / 2;
     var prog = (scrollY + vpMid) - (sectionTop + sectionMid);
 
-    /* Faster panning on smaller screens — cards are smaller so need more movement */
     var w = window.innerWidth;
-    var factor = w <= 600 ? 0.38 : w <= 1024 ? 0.26 : 0.18;
-    var MAX    = w <= 600 ? 180  : w <= 1024 ? 200  : 220;
-
-    prog = Math.max(-MAX/factor, Math.min(MAX/factor, prog));
-    var shift = prog * factor;
-    s1.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
-    s2.style.transform = 'translateX('+(-shift).toFixed(2)+'px) translateZ(0)';
+    var factor, MAX;
+    if(w <= 600){
+      /* Mobile: high factor so panning sweeps through cards quickly.
+         Both rows move same direction so BOTH stay in-viewport. */
+      factor = 0.7; MAX = 500;
+      prog = Math.max(-MAX/factor, Math.min(MAX/factor, prog));
+      var shift = prog * factor;
+      s1.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
+      /* Row 2 moves same direction — both strips always show content */
+      s2.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
+    } else {
+      factor = w <= 1024 ? 0.3 : 0.18;
+      MAX    = w <= 1024 ? 250 : 220;
+      prog = Math.max(-MAX/factor, Math.min(MAX/factor, prog));
+      var shift = prog * factor;
+      s1.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
+      s2.style.transform = 'translateX('+(-shift).toFixed(2)+'px) translateZ(0)';
+    }
   }
 
   /* Measure after full load (images affect layout, so measure at window.load) */
@@ -3143,13 +3153,18 @@ document.addEventListener('DOMContentLoaded',function(){
 
   buildStrip(s1,ROW1,0);    /* row 1 (5 tracks): fetches 0–320ms  */
   buildStrip(s2,ROW2,100);  /* row 2 (5 tracks): fetches 100–420ms */
-  initParallax(s1,s2,document.getElementById('portfolio'));
+  /* Anchor to the strips container — panning begins the moment cards enter screen */
+  var parallaxEl = document.querySelector('.records-outer') || document.getElementById('portfolio');
+  initParallax(s1,s2,parallaxEl);
 
   /* Waveform seek */
   rpWaveEl.addEventListener('click',function(e){
-    if(!rcCtrl||rcDur<=0) return;
+    if(!rcCtrl) return;
     var r=rpWaveEl.getBoundingClientRect();
-    rcCtrl.seek(Math.floor(((e.clientX-r.left)/r.width)*rcDur));
+    var pct=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+    /* Use known duration or fall back to 210s (average track length) */
+    var dur=rcDur>0 ? rcDur : 210000;
+    rcCtrl.seek(Math.floor(pct*dur));
   });
   /* Play/pause */
   rpPpBtn.addEventListener('click',function(){if(rcCtrl) rcCtrl.togglePlay();});
