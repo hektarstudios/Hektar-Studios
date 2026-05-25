@@ -2653,7 +2653,8 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
     e.stopPropagation();
     const a = getActive(); if (!a) return;
     if (a.type === 'spotify') {
-      if (window._spController) window._spController.togglePlay();
+      var ctrl = window._rcCtrl || window._spController;
+      if (ctrl) ctrl.togglePlay();
       return;
     }
     if (a.type === 'audiobook') {
@@ -2678,11 +2679,18 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
       }
       if (a.type === 'spotify'){
         window._spPlaying = false;
-        if(window._spController){ try{window._spController.pause();}catch(e){} }
-        if(window.rcCtrl){ try{window.rcCtrl.pause();}catch(e){} }
+        /* Stop whichever controller is active (records strip or modal embed) */
+        var ctrl = window._rcCtrl || window._spController;
+        if(ctrl){ try{ctrl.pause();}catch(e){} }
+        window._rcCtrl = null;
         /* Collapse records player */
         var rp = document.getElementById('recordsPlayer');
         if(rp) rp.classList.remove('rp-open');
+        /* Reset active card */
+        if(window._rcActiveCard){
+          window._rcActiveCard.classList.remove('rc-active');
+          window._rcActiveCard=null;
+        }
         if(window._spEntry) window._spEntry.classList.remove('rc-active');
       }
       if (a.type === 'cf' && typeof stopAllCF === 'function') stopAllCF();
@@ -2934,6 +2942,7 @@ function openRecord(card,track){
   if(rcCtrl){try{rcCtrl.destroy();}catch(e){} rcCtrl=null;}
   if(rcActiveCard){rcActiveCard.classList.remove('rc-active'); setBtn(rcActiveCard,false);}
   rcActiveCard=card;
+  window._rcActiveCard=card; /* expose to mini player */
   card.classList.add('rc-active');
   setBtn(card,true);
 
@@ -2989,6 +2998,7 @@ function openRecord(card,track){
     /* width/height must be explicit — 100% of a small container breaks Spotify's audio init */
     api.createController(el,{uri:'spotify:track:'+track.id,width:300,height:80},function(ctrl){
       rcCtrl=ctrl;
+      window._rcCtrl=ctrl; /* expose to mini player */
       ctrl.addListener('playback_update',function(state){
         if(!state||!state.data) return;
         updateWave(state.data.position||0,state.data.duration||0);
@@ -3130,7 +3140,9 @@ document.addEventListener('DOMContentLoaded',function(){
   /* Close */
   document.getElementById('rpClose').addEventListener('click',function(){
     if(rcCtrl){try{rcCtrl.destroy();}catch(e){} rcCtrl=null;}
+    window._rcCtrl=null;
     if(rcActiveCard){rcActiveCard.classList.remove('rc-active');setBtn(rcActiveCard,false);rcActiveCard=null;}
+    window._rcActiveCard=null;
     window._spPlaying=false; window._spTitle=''; window._spArtist='';
     rpEl.classList.remove('rp-open');
   });
