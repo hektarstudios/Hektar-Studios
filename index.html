@@ -638,7 +638,7 @@
     .records-intro-block{padding:18px 48px 14px;}
     .records-intro-text{font-family:var(--font-serif);font-style:italic;font-size:clamp(15px,1.6vw,20px);color:var(--muted);line-height:1.5;}
     .records-overflow{overflow:visible;}
-    .records-strip{display:flex;gap:3px;width:max-content;will-change:transform;transition:transform 0ms linear;}
+    .records-strip{display:flex;gap:3px;width:max-content;will-change:transform;transform:translateZ(0);backface-visibility:hidden;}
     .record-card{position:relative;width:clamp(360px,32vw,480px);height:clamp(360px,32vw,480px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid var(--border);transition:border-color .25s;}
     .record-card:hover{border-color:rgba(232,245,66,0.45);}
     .record-art{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .45s var(--transition),opacity .5s ease;opacity:0;}
@@ -689,9 +689,48 @@
     .subsec-label{font-family:var(--font-hero);font-size:clamp(18px,2.5vw,30px);text-transform:uppercase;color:var(--cream);letter-spacing:1px;display:block;margin-bottom:5px;}
     .subsec-label::before{content:'';display:inline-block;width:28px;height:3px;background:var(--yellow);vertical-align:middle;margin-right:12px;margin-bottom:3px;}
     .subsec-sub{font-family:var(--font-serif);font-style:italic;font-size:clamp(13px,1.4vw,16px);color:var(--muted);}
-    .film-2x2{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
-    .film-2x2 .yt-thumb{max-height:180px;object-fit:cover;width:100%;}
-    .film-2x2 .yt-card{aspect-ratio:unset;}
+    /* Film reel — CSS animation on compositor thread, zero JS in loop */
+    @keyframes filmReel{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .film-reel-outer{
+      overflow:hidden;margin:0 -48px;
+      -webkit-mask-image:linear-gradient(to right,transparent 0,#000 56px,#000 calc(100% - 56px),transparent 100%);
+      mask-image:linear-gradient(to right,transparent 0,#000 56px,#000 calc(100% - 56px),transparent 100%);
+      contain:layout style;
+    }
+    .film-reel-track{
+      display:flex;gap:3px;width:max-content;
+      will-change:transform;transform:translateZ(0);backface-visibility:hidden;
+      animation:filmReel 22s linear infinite;
+    }
+    .film-reel-track:hover{animation-play-state:paused;}
+    .film-reel-card{
+      position:relative;width:clamp(280px,30vw,440px);
+      aspect-ratio:16/9;flex-shrink:0;overflow:hidden;
+      display:block;text-decoration:none;
+      contain:layout style paint;
+    }
+    .film-reel-card img{
+      width:100%;height:100%;object-fit:cover;display:block;
+      will-change:transform;transform:translateZ(0);
+      transition:transform .4s ease;
+    }
+    .film-reel-track:hover .film-reel-card:hover img{transform:scale(1.04) translateZ(0);}
+    .film-reel-over{
+      position:absolute;inset:0;
+      background:rgba(10,9,8,0);transition:background .25s;
+      display:flex;flex-direction:column;justify-content:flex-end;padding:16px;
+    }
+    .film-reel-card:hover .film-reel-over{background:rgba(10,9,8,0.72);}
+    .film-reel-meta{
+      display:flex;align-items:flex-end;justify-content:space-between;
+      opacity:0;transform:translateY(7px);
+      transition:opacity .22s,transform .22s;
+    }
+    .film-reel-card:hover .film-reel-meta{opacity:1;transform:translateY(0);}
+    .film-reel-title{font-family:var(--font-hero);font-size:13px;text-transform:uppercase;color:#fff;letter-spacing:.5px;margin-bottom:3px;}
+    .film-reel-sub{font-size:9px;color:rgba(255,255,255,0.6);letter-spacing:1.5px;text-transform:uppercase;}
+    .film-reel-btn{width:36px;height:36px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .film-reel-btn svg{width:12px;height:12px;fill:#000;margin-left:2px;}
     /* Audiobook preview cards */
     .ab-preview-grid{display:flex;flex-direction:column;gap:2px;margin-bottom:14px;}
     .ab-wave-card{background:var(--bg-card);border:1px solid var(--border);display:flex;align-items:center;overflow:hidden;cursor:pointer;transition:border-color .22s;}
@@ -703,14 +742,30 @@
     .ab-wave-bars{display:flex;align-items:center;gap:1.5px;height:24px;}
     .ab-wave-bar{flex:1;min-width:1.5px;border-radius:1px;background:rgba(255,255,255,0.1);}
     .ab-wave-bar.ab-played{background:var(--yellow);}
-    .ab-wave-ctrl{padding:0 20px;flex-shrink:0;}
+    .ab-wave-ctrl{padding:0 20px;flex-shrink:0;border-right:1px solid var(--border);}
     .ab-wave-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(232,245,66,0.35);display:flex;align-items:center;justify-content:center;transition:background .18s,border-color .18s;}
     .ab-wave-card:hover .ab-wave-btn{background:var(--yellow);border-color:var(--yellow);}
     .ab-wave-btn svg{width:13px;height:13px;fill:var(--yellow);margin-left:2px;transition:fill .18s;}
     .ab-wave-card:hover .ab-wave-btn svg{fill:#000;}
     .see-all-btn{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);background:transparent;border:1px solid rgba(232,245,66,0.3);padding:10px 22px;cursor:pointer;font-family:var(--font-body);transition:border-color .2s,background .2s;}
     .see-all-btn:hover{background:rgba(232,245,66,0.07);border-color:var(--yellow);}
-    @media(max-width:768px){.film-2x2{grid-template-columns:1fr;}}
+    @media(max-width:768px){.film-reel-outer{margin:0 -20px;}.film-reel-card{width:clamp(220px,72vw,340px);}}
+
+    /* Full song list (see all) */
+    .songs-full-list{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1);}
+    .songs-full-list.open{max-height:700px;}
+    .sfl-inner{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:14px;}
+    .sfl-row{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);transition:border-color .2s;}
+    .sfl-row:hover{border-color:rgba(232,245,66,0.3);}
+    .sfl-num{font-family:var(--font-hero);font-size:15px;color:var(--dim);width:24px;flex-shrink:0;}
+    .sfl-info{flex:1;min-width:0;}
+    .sfl-name{font-size:13px;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .sfl-artist{font-size:11px;color:var(--muted);margin-top:2px;}
+    .sfl-sp{width:28px;height:28px;border-radius:50%;border:1px solid rgba(232,245,66,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .18s;}
+    .sfl-sp:hover{background:var(--yellow);}
+    .sfl-sp svg{width:13px;height:13px;fill:rgba(232,245,66,0.6);transition:fill .18s;}
+    .sfl-sp:hover svg{fill:#000;}
+    @media(max-width:680px){.sfl-inner{grid-template-columns:1fr;}}
 
     /* Section wave decorations */
     .sec-wave{
@@ -1250,6 +1305,15 @@
       <div id="rpEmbed" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;top:-999px;"></div>
     </div>
     <div class="records-overflow" style="margin-top:2px;"><div class="records-strip" id="recordsStrip2"></div></div>
+    <div style="text-align:center;margin-top:20px;">
+      <button class="see-all-btn" id="seeAllSongs" style="margin:0 auto;">
+        <svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:currentColor;flex-shrink:0;"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        See all 10 songs
+      </button>
+    </div>
+    <div class="songs-full-list" id="songFullList">
+      <div class="sfl-inner" id="songFullListInner"></div>
+    </div>
   </div>
   <!-- Film BGM — inline 2×2 grid -->
   <div class="subsec reveal" style="margin-top:56px;">
@@ -1257,35 +1321,14 @@
       <span class="subsec-label">Film BGM</span>
       <p class="subsec-sub">Scores written for screen</p>
     </div>
-    <div class="film-2x2">
-      <div>
-        <a class="yt-card" href="https://youtu.be/5NNhUv5OJAU" target="_blank" rel="noopener" data-video-id="5NNhUv5OJAU">
-          <img class="yt-thumb" src="https://img.youtube.com/vi/5NNhUv5OJAU/hqdefault.jpg" alt="Film BGM 1" loading="lazy"/>
-          <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
-        </a>
-        <div class="yt-meta" id="yt-meta-5NNhUv5OJAU"><div class="yt-meta-loading">Loading…</div></div>
-      </div>
-      <div>
-        <a class="yt-card" href="https://youtu.be/FVUiiIWIhNE" target="_blank" rel="noopener" data-video-id="FVUiiIWIhNE">
-          <img class="yt-thumb" src="https://img.youtube.com/vi/FVUiiIWIhNE/hqdefault.jpg" alt="Film BGM 2" loading="lazy"/>
-          <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
-        </a>
-        <div class="yt-meta" id="yt-meta-FVUiiIWIhNE"><div class="yt-meta-loading">Loading…</div></div>
-      </div>
-      <div>
-        <a class="yt-card" href="https://www.youtube.com/watch?v=tZh4MJWqOqM" target="_blank" rel="noopener" data-video-id="tZh4MJWqOqM">
-          <img class="yt-thumb" src="https://img.youtube.com/vi/tZh4MJWqOqM/hqdefault.jpg" alt="Film BGM 3" loading="lazy"/>
-          <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
-        </a>
-        <div class="yt-meta" id="yt-meta-tZh4MJWqOqM"><div class="yt-meta-loading">Loading…</div></div>
-      </div>
-      <div>
-        <a class="yt-card" href="https://youtu.be/lVfdXvA0CNg" target="_blank" rel="noopener" data-video-id="lVfdXvA0CNg">
-          <img class="yt-thumb" src="https://img.youtube.com/vi/lVfdXvA0CNg/hqdefault.jpg" alt="Film BGM 4" loading="lazy"/>
-          <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
-        </a>
-        <div class="yt-meta" id="yt-meta-lVfdXvA0CNg"><div class="yt-meta-loading">Loading…</div></div>
-      </div>
+    <div class="film-reel-outer" id="filmReelOuter">
+      <div class="film-reel-track" id="filmReelTrack"></div>
+    </div>
+    <div style="display:none" aria-hidden="true">
+      <div id="yt-meta-5NNhUv5OJAU"></div>
+      <div id="yt-meta-FVUiiIWIhNE"></div>
+      <div id="yt-meta-tZh4MJWqOqM"></div>
+      <div id="yt-meta-lVfdXvA0CNg"></div>
     </div>
   </div>
 
@@ -2222,7 +2265,7 @@ function fetchYTMeta() {
 
 /* Film BGM videos are now inline — fetch meta when section scrolls into view */
 (function(){
-  var target = document.querySelector('.film-2x2');
+  var target = document.querySelector('.film-reel-outer');
   if(!target){ fetchYTMeta(); return; }
   var done = false;
   var obs = new IntersectionObserver(function(entries){
@@ -2911,6 +2954,7 @@ function buildStrip(stripEl,tracks,delayOffset){
   tracks.forEach(function(track,i){
     var card=document.createElement('div');
     card.className='record-card';
+    card.dataset.trackId=track.id;
     card.innerHTML='<div class="record-art"></div><div class="record-overlay"><div class="rc-play-ring">'+PLAY_SVG+'</div><div class="rc-meta"><div class="rc-name">'+track.name+'</div><div class="rc-artist">'+track.artist+'</div></div></div>';
     card.addEventListener('click',function(){openRecord(card,track);});
     stripEl.appendChild(card);
@@ -2936,15 +2980,38 @@ function buildStrip(stripEl,tracks,delayOffset){
 }
 
 function initParallax(s1,s2,section){
-  var tick=false;
-  function upd(){
-    var r=section.getBoundingClientRect(), prog=-(r.top-window.innerHeight*0.55);
-    s1.style.transform='translateX('+(prog*0.13)+'px)';
-    s2.style.transform='translateX('+(-prog*0.13)+'px)';
-    tick=false;
+  var tX1=0,cX1=0,tX2=0,cX2=0,rafId=null;
+  var FACTOR=0.18, LERP=0.055; /* LERP: lower=smoother lag, higher=snappier */
+
+  /* Remove transition — we drive every frame ourselves */
+  s1.style.transition='none'; s2.style.transition='none';
+
+  function calcTarget(){
+    var r=section.getBoundingClientRect();
+    var prog=-(r.top - window.innerHeight*0.5);
+    tX1=prog*FACTOR; tX2=-prog*FACTOR;
   }
-  window.addEventListener('scroll',function(){if(!tick){requestAnimationFrame(upd);tick=true;}},{passive:true});
-  upd();
+
+  function frame(){
+    cX1+=(tX1-cX1)*LERP;
+    cX2+=(tX2-cX2)*LERP;
+    s1.style.transform='translateX('+cX1.toFixed(3)+'px)';
+    s2.style.transform='translateX('+cX2.toFixed(3)+'px)';
+    /* Keep looping until visually settled */
+    if(Math.abs(tX1-cX1)>0.05||Math.abs(tX2-cX2)>0.05){
+      rafId=requestAnimationFrame(frame);
+    } else {
+      rafId=null;
+    }
+  }
+
+  function onScroll(){
+    calcTarget();
+    if(!rafId) rafId=requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('scroll',onScroll,{passive:true});
+  calcTarget(); frame(); /* prime on load */
 }
 
 document.addEventListener('DOMContentLoaded',function(){
@@ -2984,7 +3051,110 @@ document.addEventListener('DOMContentLoaded',function(){
 
 })(); /* close records IIFE */
 
-/* ── Audiobook preview cards ── */
+/* ── Film reel builder ── */
+(function(){
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  /* Update these with real film titles/directors once known */
+  var FILMS = [
+    {id:'5NNhUv5OJAU', title:'Film Title', sub:'Director · Genre · Year', url:'https://youtu.be/5NNhUv5OJAU'},
+    {id:'FVUiiIWIhNE', title:'Film Title', sub:'Director · Genre · Year', url:'https://youtu.be/FVUiiIWIhNE'},
+    {id:'tZh4MJWqOqM', title:'Film Title', sub:'Director · Genre · Year', url:'https://www.youtube.com/watch?v=tZh4MJWqOqM'},
+    {id:'lVfdXvA0CNg', title:'Film Title', sub:'Director · Genre · Year', url:'https://youtu.be/lVfdXvA0CNg'}
+  ];
+  var track = document.getElementById('filmReelTrack');
+  if(!track) return;
+  function makeCard(f){
+    var a = document.createElement('a');
+    a.className = 'film-reel-card';
+    a.href = f.url; a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('aria-label', f.title+' — opens on YouTube');
+    a.innerHTML =
+      '<img src="https://img.youtube.com/vi/'+f.id+'/hqdefault.jpg"'+
+          ' alt="'+f.title+'" loading="lazy" width="440" height="248" decoding="async"/>'+
+      '<div class="film-reel-over">'+
+        '<div class="film-reel-meta">'+
+          '<div>'+
+            '<div class="film-reel-title" id="frt-'+f.id+'">'+f.title+'</div>'+
+            '<div class="film-reel-sub">'+f.sub+'</div>'+
+          '</div>'+
+          '<div class="film-reel-btn">'+PLAY+'</div>'+
+        '</div>'+
+      '</div>';
+    return a;
+  }
+  /* 4 real + 4 duplicates → translateX(-50%) loops perfectly */
+  FILMS.concat(FILMS).forEach(function(f){ track.appendChild(makeCard(f)); });
+  /* Calibrate speed to actual rendered width: target 60px/s */
+  requestAnimationFrame(function(){
+    var halfPx = track.scrollWidth / 2;
+    track.style.animationDuration = (halfPx / 60).toFixed(1)+'s';
+  });
+  /* Wire titles from yt-meta when fetchYTMeta populates them */
+  var obs = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      var id = m.target.id.replace('yt-meta-','');
+      var t  = m.target.querySelector('.yt-title');
+      if(t) document.querySelectorAll('#frt-'+id).forEach(function(el){ el.textContent=t.textContent; });
+    });
+  });
+  document.querySelectorAll('[id^="yt-meta-"]').forEach(function(el){
+    obs.observe(el,{childList:true,subtree:true});
+  });
+})();
+
+/* ── See all songs list ── */
+(function(){
+  var SP_SVG = '<svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zM17.52 17.28c-.24.36-.66.48-1.02.24-2.82-1.74-6.36-2.1-10.56-1.14-.42.12-.78-.18-.9-.54-.12-.42.18-.78.54-.9 4.56-1.02 8.52-.6 11.64 1.32.42.24.48.72.3 1.02zm1.44-3.24c-.3.42-.84.6-1.26.3-3.18-1.98-8.04-2.52-11.82-1.38-.48.12-.96-.12-1.08-.6-.12-.48.12-.96.6-1.08 4.32-1.32 9.66-.66 13.32 1.56.42.3.54.84.24 1.2zM19.2 10.8c-3.84-2.28-10.2-2.52-13.86-1.38-.54.18-1.08-.12-1.26-.66-.18-.54.12-1.08.66-1.26 4.2-1.26 11.22-1.02 15.66 1.62.48.3.66.9.36 1.44-.3.48-.9.6-1.56.24z"/></svg>';
+  var ALL = [
+    {n:1, id:'51lGnd0Lqq981SzhpnyBDR', name:'Love in the Night',    artist:'Sandeep Srikumar'},
+    {n:2, id:'2tjLwUvMHCFspelKJ8seuX', name:'A Date',               artist:'Tulakar Jha'},
+    {n:3, id:'2lARZtmbl4alHu1RYbP1iN', name:'Memory Lane',           artist:'Tulakar Jha'},
+    {n:4, id:'5fGIRyQaPOocbeEeorF2zi', name:'Wajood',               artist:'Aabshaar'},
+    {n:5, id:'1041ZvR9ic2OmsUhjzRXEv', name:'Aleyo Kadalo',         artist:'Nahush Kumar & Thanusha K M'},
+    {n:6, id:'3lY4wZdNdFpbCsF21IKzHh', name:'Longing For Love',     artist:'Rishabh Vyas'},
+    {n:7, id:'1PjldfYOfoKf4KU67lwab9', name:'Preethiya Gaali',      artist:'Naveen Tejaswi'},
+    {n:8, id:'1yrHZmOvj2judI03w0wMft', name:'Do Pal',               artist:'Aabshaar & Khoya Sitara'},
+    {n:9, id:'36MtUu5mEEj9AHmwMsNgsO', name:'Kaash',                artist:'Shashwat Pandey'},
+    {n:10,id:'2X4pfBeENojyE99n4ZIdVk', name:'Stay In and Chill',    artist:'Saroj Kashyap, Manohar Prasad & Nahush Kumar'}
+  ];
+  var btn  = document.getElementById('seeAllSongs');
+  var list = document.getElementById('songFullList');
+  var inner= document.getElementById('songFullListInner');
+  if(!btn||!list||!inner) return;
+
+  /* Build rows once */
+  ALL.forEach(function(t){
+    var row = document.createElement('div');
+    row.className = 'sfl-row';
+    row.innerHTML =
+      '<div class="sfl-num">'+String(t.n).padStart(2,'0')+'</div>'+
+      '<div class="sfl-info">'+
+        '<div class="sfl-name">'+t.name+'</div>'+
+        '<div class="sfl-artist">'+t.artist+'</div>'+
+      '</div>'+
+      '<a class="sfl-sp" href="https://open.spotify.com/track/'+t.id+'" target="_blank" rel="noopener" title="Open on Spotify">'+SP_SVG+'</a>';
+    /* clicking a row card plays it in the records player */
+    row.addEventListener('click', function(e){
+      if(e.target.closest('.sfl-sp')) return;
+      var card = document.querySelector('.record-card[data-track-id="'+t.id+'"]') ||
+                 document.querySelector('[data-track-id="'+t.id+'"]');
+      if(card) card.click();
+    });
+    inner.appendChild(row);
+  });
+
+  /* Toggle */
+  var open = false;
+  btn.addEventListener('click', function(){
+    open = !open;
+    list.classList.toggle('open', open);
+    btn.querySelector('span') && (btn.querySelector('span').textContent = open ? 'Hide song list' : 'See all 10 songs');
+    btn.innerHTML = btn.innerHTML.replace(
+      open ? 'See all 10 songs' : 'Hide song list',
+      open ? 'Hide song list'   : 'See all 10 songs'
+    );
+  });
+})();
 (function(){
   var AB_TRACKS = [
     {id:'ag1', avId:'avtrack-ag1', genre:'Abstract Art · Audio Guide', title:'We Don\'t End At Our Edges'},
@@ -3024,12 +3194,12 @@ document.addEventListener('DOMContentLoaded',function(){
     card.className = 'ab-wave-card';
     /* Layout: body left (flex:1) | play button right */
     card.innerHTML =
+      '<div class="ab-wave-ctrl"><div class="ab-wave-btn">'+PLAY_SVG+'</div></div>'+
       '<div class="ab-wave-body">'+
         '<div class="ab-wave-genre">'+t.genre+'</div>'+
         '<div class="ab-wave-title">'+t.title+'</div>'+
         '<div class="ab-wave-bars">'+barsHtml+'</div>'+
-      '</div>'+
-      '<div class="ab-wave-ctrl"><div class="ab-wave-btn">'+PLAY_SVG+'</div></div>';
+      '</div>';
 
     grid.appendChild(card);
 
