@@ -3026,29 +3026,50 @@ function buildStrip(stripEl,tracks,delayOffset){
 }
 
 function initParallax(s1,s2,section){
-  /* Disable any lingering CSS animation on strips */
   s1.style.animation='none'; s2.style.animation='none';
   s1.style.transition='none'; s2.style.transition='none';
 
-  function update(){
-    var r=section.getBoundingClientRect();
-    var prog=-(r.top - window.innerHeight*0.5);
-    s1.style.transform='translateX('+(prog*0.2)+'px) translateZ(0)';
-    s2.style.transform='translateX('+(-prog*0.2)+'px) translateZ(0)';
+  var sectionTop=0, sectionMid=0;
+
+  function measure(){
+    /* Absolute position from top of document, independent of scroll */
+    sectionTop = section.getBoundingClientRect().top + (window.scrollY||window.pageYOffset);
+    sectionMid = section.offsetHeight / 2;
   }
 
+  function update(){
+    var scrollY  = window.scrollY || window.pageYOffset;
+    var vpMid    = window.innerHeight / 2;
+    /* prog=0 when section center is at viewport center; positive = scrolled past */
+    var prog = (scrollY + vpMid) - (sectionTop + sectionMid);
+    /* Clamp so off-screen value never produces absurd shifts */
+    var MAX = 220;
+    prog = Math.max(-MAX/0.18, Math.min(MAX/0.18, prog));
+    var shift = prog * 0.18;
+    s1.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
+    s2.style.transform = 'translateX('+(-shift).toFixed(2)+'px) translateZ(0)';
+  }
+
+  /* Measure after full load (images affect layout, so measure at window.load) */
+  function init(){
+    measure();
+    update();
+  }
+
+  if(document.readyState==='complete'){ init(); }
+  else { window.addEventListener('load', init); }
+
+  window.addEventListener('resize', function(){ measure(); update(); }, {passive:true});
+
   if(window._lenis){
-    /* Lenis already smooths scroll — direct update gives perfect butter */
     window._lenis.on('scroll', update);
   } else {
-    /* Fallback: passive scroll + single RAF per event */
     var tid=null;
     window.addEventListener('scroll',function(){
       if(tid) return;
       tid=requestAnimationFrame(function(){ update(); tid=null; });
     },{passive:true});
   }
-  update(); /* prime on load */
 }
 
 document.addEventListener('DOMContentLoaded',function(){
