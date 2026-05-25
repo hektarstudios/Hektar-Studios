@@ -641,8 +641,9 @@
     .records-strip{display:flex;gap:3px;width:max-content;will-change:transform;transform:translateZ(0);backface-visibility:hidden;}
       #recordsStrip2{animation:hektar-l linear both;animation-timeline:--records;animation-range:entry 0% exit 100%;}
     }
-    .record-card{position:relative;width:clamp(360px,32vw,480px);height:clamp(360px,32vw,480px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid var(--border);transition:border-color .25s;}
+    .record-card{position:relative;width:clamp(360px,32vw,480px);height:clamp(360px,32vw,480px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid rgba(232,245,66,0.08);transition:border-color .25s;}
     .record-card:hover{border-color:rgba(232,245,66,0.45);}
+    .record-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-hero);font-size:clamp(60px,7vw,100px);color:rgba(232,245,66,0.07);line-height:1;user-select:none;pointer-events:none;}
     .record-art{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .45s var(--transition),opacity .5s ease;opacity:0;transform:translateZ(0);}
     .record-art.art-ready{opacity:1;}
     .record-card:hover .record-art,.record-card.rc-active .record-art{transform:scale(1.05);}
@@ -706,7 +707,7 @@
     }
     .film-reel-track:hover{animation-play-state:paused;}
     .film-reel-card{
-      position:relative;width:clamp(280px,30vw,440px);
+      position:relative;width:clamp(360px,32vw,480px);
       aspect-ratio:16/9;flex-shrink:0;overflow:hidden;
       display:block;text-decoration:none;
     }
@@ -746,7 +747,7 @@
     .ab-wave-card:hover .ab-wave-btn svg{fill:#000;}
     .see-all-btn{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);background:transparent;border:1px solid rgba(232,245,66,0.3);padding:10px 22px;cursor:pointer;font-family:var(--font-body);transition:border-color .2s,background .2s;}
     .see-all-btn:hover{background:rgba(232,245,66,0.07);border-color:var(--yellow);}
-    @media(max-width:768px){.film-reel-outer{margin:0 -20px;}.film-reel-card{width:calc(60vw - 2px);}}
+    @media(max-width:768px){.film-reel-outer{margin:0 -20px;}.film-reel-card{width:clamp(240px,75vw,360px);}}
 
     /* Full song list (see all) */
     .songs-full-list{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1);}
@@ -2994,27 +2995,33 @@ function buildStrip(stripEl,tracks,delayOffset){
     var card=document.createElement('div');
     card.className='record-card';
     card.dataset.trackId=track.id;
-    card.innerHTML='<div class="record-art"></div><div class="record-overlay"><div class="rc-play-ring">'+PLAY_SVG+'</div><div class="rc-meta"><div class="rc-name">'+track.name+'</div><div class="rc-artist">'+track.artist+'</div></div></div>';
+    var num=String(i+1).padStart(2,'0');
+    card.innerHTML='<div class="record-placeholder">'+num+'</div><div class="record-art"></div><div class="record-overlay"><div class="rc-play-ring">'+PLAY_SVG+'</div><div class="rc-meta"><div class="rc-name">'+track.name+'</div><div class="rc-artist">'+track.artist+'</div></div></div>';
     card.addEventListener('click',function(){openRecord(card,track);});
     stripEl.appendChild(card);
     /* Staggered fetch — network only, cards already rendered */
-    setTimeout(function(){
-      var art=card.querySelector('.record-art');
-      fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/'+track.id)
-        .then(function(r){return r.json();})
-        .then(function(d){
-          if(!d.thumbnail_url) return;
-          /* Preload image before setting background so fade is clean */
-          var img=new Image();
-          img.onload=function(){
-            art.style.backgroundImage='url('+d.thumbnail_url+')';
+    (function(cardEl, tid){
+      setTimeout(function(){
+        var art = cardEl.querySelector('.record-art');
+        function tryLoad(url){
+          var img = new Image();
+          img.onload = function(){
+            art.style.backgroundImage = 'url('+url+')';
             art.classList.add('art-ready');
+            cardEl._thumbUrl = url;
           };
-          img.src=d.thumbnail_url;
-          /* Cache on card for player art reuse */
-          card._thumbUrl=d.thumbnail_url;
-        }).catch(function(){});
-    }, (delayOffset||0) + i*80);
+          img.src = url;
+        }
+        /* Try Spotify oEmbed first; i.scdn.co direct URL as instant fallback */
+        var directUrl = 'https://i.scdn.co/image/'; /* needs hash — use oEmbed */
+        fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/'+track.id, {mode:'cors'})
+          .then(function(r){ return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function(d){ if(d.thumbnail_url) tryLoad(d.thumbnail_url); })
+          .catch(function(){
+            /* Fallback: accent-coloured placeholder already visible via CSS number */
+          });
+      }, (delayOffset||0) + i*80);
+    })(card, i);
   });
 }
 
