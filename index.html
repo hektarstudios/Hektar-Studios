@@ -3090,24 +3090,15 @@ function initParallax(s1,s2,section){
     var prog = (scrollY + vpMid) - (sectionTop + sectionMid);
 
     var w = window.innerWidth;
-    var factor, MAX;
-    if(w <= 600){
-      /* Mobile: high factor so panning sweeps through cards quickly.
-         Both rows move same direction so BOTH stay in-viewport. */
-      factor = 0.7; MAX = 500;
-      prog = Math.max(-MAX/factor, Math.min(MAX/factor, prog));
-      var shift = prog * factor;
-      s1.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
-      /* Row 2 moves same direction — both strips always show content */
-      s2.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
-    } else {
-      factor = w <= 1024 ? 0.3 : 0.18;
-      MAX    = w <= 1024 ? 250 : 220;
-      prog = Math.max(-MAX/factor, Math.min(MAX/factor, prog));
-      var shift = prog * factor;
-      s1.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
-      s2.style.transform = 'translateX('+(-shift).toFixed(2)+'px) translateZ(0)';
-    }
+    /* Higher factor on small screens so smaller cards still traverse visibly */
+    var factor = w <= 600 ? 0.6 : w <= 1024 ? 0.3 : 0.18;
+    var MAX    = w <= 600 ? 380 : w <= 1024 ? 250 : 220;
+
+    prog = Math.max(-MAX/factor, Math.min(MAX/factor, prog));
+    var shift = prog * factor;
+    /* Opposite directions on ALL screen sizes — consistent cinematic effect */
+    s1.style.transform = 'translateX('+shift.toFixed(2)+'px) translateZ(0)';
+    s2.style.transform = 'translateX('+(-shift).toFixed(2)+'px) translateZ(0)';
   }
 
   /* Measure after full load (images affect layout, so measure at window.load) */
@@ -3157,15 +3148,16 @@ document.addEventListener('DOMContentLoaded',function(){
   var parallaxEl = document.querySelector('.records-outer') || document.getElementById('portfolio');
   initParallax(s1,s2,parallaxEl);
 
-  /* Waveform seek */
-  rpWaveEl.addEventListener('click',function(e){
+  /* Waveform seek — mousedown+touchstart fires before iframe can consume the event */
+  function doSeek(clientX){
     if(!rcCtrl) return;
     var r=rpWaveEl.getBoundingClientRect();
-    var pct=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-    /* Use known duration or fall back to 210s (average track length) */
+    var pct=Math.max(0,Math.min(1,(clientX-r.left)/r.width));
     var dur=rcDur>0 ? rcDur : 210000;
     rcCtrl.seek(Math.floor(pct*dur));
-  });
+  }
+  rpWaveEl.addEventListener('mousedown',function(e){e.stopPropagation();doSeek(e.clientX);});
+  rpWaveEl.addEventListener('touchstart',function(e){e.stopPropagation();doSeek(e.touches[0].clientX);},{passive:true});
   /* Play/pause */
   rpPpBtn.addEventListener('click',function(){if(rcCtrl) rcCtrl.togglePlay();});
   /* Close */
