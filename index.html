@@ -635,39 +635,38 @@
 
     /* ── Records strip section ── */
     .records-outer{margin:0 -48px;overflow:hidden;}
-    .records-row-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 48px 10px;}
-    .rr-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);}
-    .rr-count{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(232,245,66,0.45);}
+    .records-intro-block{padding:18px 48px 14px;}
+    .records-intro-text{font-family:var(--font-serif);font-style:italic;font-size:clamp(15px,1.6vw,20px);color:var(--muted);line-height:1.5;}
     .records-overflow{overflow:visible;}
-    .records-strip{display:flex;gap:2px;width:max-content;will-change:transform;transition:transform 0ms linear;}
-    .record-card{position:relative;width:clamp(160px,18vw,240px);height:clamp(160px,18vw,240px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid var(--border);transition:border-color .25s;}
+    .records-strip{display:flex;gap:3px;width:max-content;will-change:transform;transition:transform 0ms linear;}
+    .record-card{position:relative;width:clamp(260px,26vw,400px);height:clamp(260px,26vw,400px);flex-shrink:0;overflow:hidden;cursor:pointer;background:var(--bg-card);border:1px solid var(--border);transition:border-color .25s;}
     .record-card:hover{border-color:rgba(232,245,66,0.45);}
     .record-art{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .45s var(--transition),opacity .5s ease;opacity:0;}
     .record-art.art-ready{opacity:1;}
     .record-card:hover .record-art,.record-card.rc-active .record-art{transform:scale(1.05);}
     .record-overlay{position:absolute;inset:0;background:rgba(10,9,8,0.75);opacity:0;transition:opacity .22s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;}
     .record-card:hover .record-overlay,.record-card.rc-active .record-overlay{opacity:1;}
-    .rc-play-ring{width:48px;height:48px;border-radius:50%;border:2px solid var(--yellow);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .18s;}
+    .rc-play-ring{width:56px;height:56px;border-radius:50%;border:2px solid var(--yellow);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .18s;}
     .record-card:hover .rc-play-ring,.record-card.rc-active .rc-play-ring{background:var(--yellow);}
-    .rc-play-ring svg{width:16px;height:16px;fill:var(--muted);transition:fill .18s;pointer-events:none;}
+    .rc-play-ring svg{width:20px;height:20px;fill:var(--muted);transition:fill .18s;pointer-events:none;}
     .record-card:hover .rc-play-ring svg,.record-card.rc-active .rc-play-ring svg{fill:#000;}
-    .rc-meta{text-align:center;}
-    .rc-name{font-size:12px;color:var(--cream);line-height:1.3;margin-bottom:3px;}
-    .rc-artist{font-size:10px;color:var(--muted);}
+    .rc-meta{text-align:center;padding:0 8px;}
+    .rc-name{font-size:13px;color:var(--cream);line-height:1.3;margin-bottom:3px;}
+    .rc-artist{font-size:11px;color:var(--muted);}
     /* Records inline player */
     .records-player{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1),opacity .35s;background:#13100e;opacity:0;position:relative;}
-    .records-player.rp-open{max-height:180px;opacity:1;}
-    .rp-inner{display:flex;align-items:stretch;height:180px;}
-    .rp-art{width:180px;height:180px;background-size:cover;background-position:center;background-color:#1a1714;flex-shrink:0;transition:background-image .3s;}
-    .rp-main{flex:1;padding:18px 28px 14px;min-width:0;display:flex;flex-direction:column;justify-content:center;}
+    .records-player.rp-open{max-height:200px;opacity:1;}
+    .rp-inner{display:flex;align-items:stretch;height:200px;}
+    .rp-art{width:200px;height:200px;background-size:cover;background-position:center;background-color:#1a1714;flex-shrink:0;transition:background-image .3s;}
+    .rp-main{flex:1;padding:20px 32px 16px;min-width:0;display:flex;flex-direction:column;justify-content:center;}
     .rp-now{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);margin-bottom:6px;}
     .rp-title{font-family:var(--font-hero);font-size:clamp(14px,2vw,24px);text-transform:uppercase;color:var(--cream);letter-spacing:.5px;line-height:1.1;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .rp-artist-name{font-size:12px;color:var(--muted);margin-bottom:12px;}
-    .rp-wave{display:flex;align-items:center;gap:1.5px;height:48px;cursor:crosshair;user-select:none;flex-shrink:0;}
+    .rp-wave{display:flex;align-items:center;gap:1.5px;height:52px;cursor:crosshair;user-select:none;flex-shrink:0;}
     .rp-bar{flex:1;min-width:1.5px;border-radius:1px;background:rgba(255,255,255,0.1);transition:background .08s;}
     .rp-bar.rp-played{background:var(--yellow);}
     .rp-times{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--muted);letter-spacing:.5px;}
-    .rp-ctrl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 32px;flex-shrink:0;}
+    .rp-ctrl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 36px;flex-shrink:0;}
     .rp-pp{width:52px;height:52px;border-radius:50%;background:var(--yellow);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s;}
     .rp-pp:hover{transform:scale(1.08);}
     .rp-pp svg{width:18px;height:18px;fill:#000;pointer-events:none;}
@@ -683,6 +682,32 @@
       .rp-pp{width:40px;height:40px;}
       .rp-wave{height:36px;}
     }
+
+    /* ── Film BGM 2×2 + Audiobooks inline sections ── */
+    .subsec-hd{margin-bottom:20px;}
+    .subsec-label{font-family:var(--font-hero);font-size:clamp(18px,2.5vw,30px);text-transform:uppercase;color:var(--cream);letter-spacing:1px;display:block;margin-bottom:5px;}
+    .subsec-sub{font-family:var(--font-serif);font-style:italic;font-size:clamp(13px,1.4vw,16px);color:var(--muted);}
+    .film-2x2{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+    /* Audiobook preview cards */
+    .ab-preview-grid{display:flex;flex-direction:column;gap:2px;margin-bottom:14px;}
+    .ab-wave-card{background:var(--bg-card);border:1px solid var(--border);display:flex;align-items:center;overflow:hidden;cursor:pointer;transition:border-color .22s;}
+    .ab-wave-card:hover{border-color:rgba(232,245,66,0.4);}
+    .ab-wave-sq{width:76px;height:76px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(232,245,66,0.05);border-right:1px solid var(--border);}
+    .ab-wave-sq svg{width:22px;height:22px;stroke:rgba(232,245,66,0.55);stroke-width:1.5;fill:none;}
+    .ab-wave-body{flex:1;padding:12px 16px;min-width:0;}
+    .ab-wave-genre{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+    .ab-wave-title{font-family:var(--font-hero);font-size:13px;text-transform:uppercase;color:var(--cream);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px;}
+    .ab-wave-bars{display:flex;align-items:center;gap:1.5px;height:24px;}
+    .ab-wave-bar{flex:1;min-width:1.5px;border-radius:1px;background:rgba(255,255,255,0.1);}
+    .ab-wave-bar.ab-played{background:var(--yellow);}
+    .ab-wave-ctrl{padding:0 20px;flex-shrink:0;}
+    .ab-wave-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(232,245,66,0.35);display:flex;align-items:center;justify-content:center;transition:background .18s,border-color .18s;}
+    .ab-wave-card:hover .ab-wave-btn{background:var(--yellow);border-color:var(--yellow);}
+    .ab-wave-btn svg{width:13px;height:13px;fill:var(--yellow);margin-left:2px;transition:fill .18s;}
+    .ab-wave-card:hover .ab-wave-btn svg{fill:#000;}
+    .see-all-btn{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);background:transparent;border:1px solid rgba(232,245,66,0.3);padding:10px 22px;cursor:pointer;font-family:var(--font-body);transition:border-color .2s,background .2s;}
+    .see-all-btn:hover{background:rgba(232,245,66,0.07);border-color:var(--yellow);}
+    @media(max-width:768px){.film-2x2{grid-template-columns:1fr;}.ab-wave-sq{width:60px;height:60px;}}
 
     /* Section wave decorations */
     .sec-wave{
@@ -1200,7 +1225,9 @@
   </div>
   <!-- Records: dual horizontal scroll strips -->
   <div class="records-outer">
-    <div class="records-row-hd"><span class="rr-label">Production</span><span class="rr-count">8 tracks</span></div>
+    <div class="records-intro-block">
+      <p class="records-intro-text">Songs produced, mixed &amp; mastered at Hektar Studios</p>
+    </div>
     <div class="records-overflow"><div class="records-strip" id="recordsStrip1"></div></div>
     <div class="records-player" id="recordsPlayer">
       <div class="rp-inner">
@@ -1219,60 +1246,61 @@
       </div>
       <div id="rpEmbed" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;top:-999px;"></div>
     </div>
-    <div class="records-row-hd" style="margin-top:2px;"><span class="rr-label">Mixing &amp; Mastering</span><span class="rr-count">10 tracks</span></div>
-    <div class="records-overflow"><div class="records-strip" id="recordsStrip2"></div></div>
+    <div class="records-overflow" style="margin-top:2px;"><div class="records-strip" id="recordsStrip2"></div></div>
   </div>
-  <!-- Film BGM + Audiobooks remain as portfolio cards -->
-  <div class="portfolio-grid" style="grid-template-columns:1fr 1fr;margin-top:40px;">
-    <div class="portfolio-item reveal" data-portfolio="film">
-      <div class="portfolio-thumb" style="background-image:url('https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800&q=80')"><div class="portfolio-thumb-label">Film BGM</div></div>
-      <div class="portfolio-overlay"><div class="portfolio-track">Film BGM</div><div class="portfolio-name">Films scored</div><div class="portfolio-role">Click to watch →</div></div>
+  <!-- Film BGM — inline 2×2 grid -->
+  <div class="subsec reveal" style="margin-top:56px;">
+    <div class="subsec-hd">
+      <span class="subsec-label">Film BGM</span>
+      <p class="subsec-sub">Scores written for screen</p>
     </div>
-    <div class="portfolio-item reveal reveal-delay-1" data-portfolio="audio-services">
-      <div class="portfolio-thumb" style="background-image:url('https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=800&q=80')"><div class="portfolio-thumb-label">Audiobook & Voiceovers</div></div>
-      <div class="portfolio-overlay"><div class="portfolio-track">Audiobook · Audio Guides · Voiceovers</div><div class="portfolio-name">Stories Told</div><div class="portfolio-role">Click to listen →</div></div>
+    <div class="film-2x2">
+      <div>
+        <a class="yt-card" href="https://youtu.be/5NNhUv5OJAU" target="_blank" rel="noopener" data-video-id="5NNhUv5OJAU">
+          <img class="yt-thumb" src="https://img.youtube.com/vi/5NNhUv5OJAU/hqdefault.jpg" alt="Film BGM 1" loading="lazy"/>
+          <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+        </a>
+        <div class="yt-meta" id="yt-meta-5NNhUv5OJAU"><div class="yt-meta-loading">Loading…</div></div>
+      </div>
+      <div>
+        <a class="yt-card" href="https://youtu.be/FVUiiIWIhNE" target="_blank" rel="noopener" data-video-id="FVUiiIWIhNE">
+          <img class="yt-thumb" src="https://img.youtube.com/vi/FVUiiIWIhNE/hqdefault.jpg" alt="Film BGM 2" loading="lazy"/>
+          <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+        </a>
+        <div class="yt-meta" id="yt-meta-FVUiiIWIhNE"><div class="yt-meta-loading">Loading…</div></div>
+      </div>
+      <div>
+        <a class="yt-card" href="https://www.youtube.com/watch?v=tZh4MJWqOqM" target="_blank" rel="noopener" data-video-id="tZh4MJWqOqM">
+          <img class="yt-thumb" src="https://img.youtube.com/vi/tZh4MJWqOqM/hqdefault.jpg" alt="Film BGM 3" loading="lazy"/>
+          <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+        </a>
+        <div class="yt-meta" id="yt-meta-tZh4MJWqOqM"><div class="yt-meta-loading">Loading…</div></div>
+      </div>
+      <div>
+        <a class="yt-card" href="https://youtu.be/lVfdXvA0CNg" target="_blank" rel="noopener" data-video-id="lVfdXvA0CNg">
+          <img class="yt-thumb" src="https://img.youtube.com/vi/lVfdXvA0CNg/hqdefault.jpg" alt="Film BGM 4" loading="lazy"/>
+          <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+        </a>
+        <div class="yt-meta" id="yt-meta-lVfdXvA0CNg"><div class="yt-meta-loading">Loading…</div></div>
+      </div>
     </div>
+  </div>
+
+  <!-- Audiobooks & Voiceovers — 3 preview cards + see all -->
+  <div class="subsec reveal" style="margin-top:56px;">
+    <div class="subsec-hd">
+      <span class="subsec-label">Audiobooks &amp; Voiceovers</span>
+      <p class="subsec-sub">Narration, audio guides &amp; voice work</p>
+    </div>
+    <div class="ab-preview-grid" id="abPreviewGrid"></div>
+    <button class="see-all-btn" id="seeAllAudio">
+      <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor;flex-shrink:0;"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+      See all 7 projects
+    </button>
   </div>
 </section>
 
 <!-- PORTFOLIO MODALS -->
-<div class="portfolio-modal-backdrop" id="pm-film">
-  <div class="portfolio-modal">
-    <div class="pm-header"><div class="pm-title">Film BGM</div><button class="pm-close">×</button></div>
-    <div class="pm-body">
-      <div class="video-list">
-        <div>
-          <a class="yt-card" href="https://youtu.be/5NNhUv5OJAU" target="_blank" rel="noopener" data-video-id="5NNhUv5OJAU">
-            <img class="yt-thumb" src="https://img.youtube.com/vi/5NNhUv5OJAU/hqdefault.jpg" alt="Film BGM 1" />
-            <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
-          </a>
-          <div class="yt-meta" id="yt-meta-5NNhUv5OJAU"><div class="yt-meta-loading">Loading…</div></div>
-        </div>
-        <div>
-          <a class="yt-card" href="https://youtu.be/FVUiiIWIhNE" target="_blank" rel="noopener" data-video-id="FVUiiIWIhNE">
-            <img class="yt-thumb" src="https://img.youtube.com/vi/FVUiiIWIhNE/hqdefault.jpg" alt="Film BGM 2" />
-            <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
-          </a>
-          <div class="yt-meta" id="yt-meta-FVUiiIWIhNE"><div class="yt-meta-loading">Loading…</div></div>
-        </div>
-        <div>
-          <a class="yt-card" href="https://www.youtube.com/watch?v=tZh4MJWqOqM" target="_blank" rel="noopener" data-video-id="tZh4MJWqOqM">
-            <img class="yt-thumb" src="https://img.youtube.com/vi/tZh4MJWqOqM/hqdefault.jpg" alt="Film BGM 3" />
-            <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
-          </a>
-          <div class="yt-meta" id="yt-meta-tZh4MJWqOqM"><div class="yt-meta-loading">Loading…</div></div>
-        </div>
-        <div>
-          <a class="yt-card" href="https://youtu.be/lVfdXvA0CNg" target="_blank" rel="noopener" data-video-id="lVfdXvA0CNg">
-            <img class="yt-thumb" src="https://img.youtube.com/vi/lVfdXvA0CNg/hqdefault.jpg" alt="Film BGM 4" />
-            <div class="yt-play"><div class="yt-play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
-          </a>
-          <div class="yt-meta" id="yt-meta-lVfdXvA0CNg"><div class="yt-meta-loading">Loading…</div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 <div class="portfolio-modal-backdrop" id="pm-audio-services">
   <div class="portfolio-modal">
     <div class="pm-header"><div class="pm-title">Audiobook, Audio Guides & Voiceovers</div><button class="pm-close">×</button></div>
@@ -2189,11 +2217,16 @@ function fetchYTMeta() {
   });
 }
 
-/* Fetch when Film BGM modal opens */
-document.getElementById('pm-film').addEventListener('transitionend', fetchYTMeta, { once: false });
-document.querySelector('[data-portfolio="film"]').addEventListener('click', () => {
-  setTimeout(fetchYTMeta, 100);
-});
+/* Film BGM videos are now inline — fetch meta when section scrolls into view */
+(function(){
+  var target = document.querySelector('.film-2x2');
+  if(!target){ fetchYTMeta(); return; }
+  var done = false;
+  var obs = new IntersectionObserver(function(entries){
+    if(entries[0].isIntersecting && !done){ done=true; fetchYTMeta(); obs.disconnect(); }
+  },{threshold:0.1});
+  obs.observe(target);
+})();
 /* ── Service cards: highlight when centered on mobile ── */
 (function initMobileServiceHighlight(){
   if(window.matchMedia('(hover:hover)').matches) return;
@@ -2742,17 +2775,8 @@ var PLAY_SVG  = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 var PAUSE_SVG = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 var BARS_N    = 90;
 
-var PROD = [
-  {id:'51lGnd0Lqq981SzhpnyBDR',name:'Love in the Night',artist:'Sandeep Srikumar'},
-  {id:'2tjLwUvMHCFspelKJ8seuX',name:'A Date',artist:'Tulakar Jha'},
-  {id:'2lARZtmbl4alHu1RYbP1iN',name:'Memory Lane',artist:'Tulakar Jha'},
-  {id:'1041ZvR9ic2OmsUhjzRXEv',name:'Aleyo Kadalo',artist:'Nahush Kumar & Thanusha K M'},
-  {id:'3lY4wZdNdFpbCsF21IKzHh',name:'Longing For Love',artist:'Rishabh Vyas'},
-  {id:'1PjldfYOfoKf4KU67lwab9',name:'Preethiya Gaali',artist:'Naveen Tejaswi'},
-  {id:'1yrHZmOvj2judI03w0wMft',name:'Do Pal',artist:'Aabshaar & Khoya Sitara'},
-  {id:'2X4pfBeENojyE99n4ZIdVk',name:'Stay In and Chill',artist:'Saroj Kashyap, Manohar Prasad & Nahush Kumar'}
-];
-var MIX = [
+/* All unique tracks — split 5 per row so no duplicates visible while panning */
+var ALL_TRACKS = [
   {id:'51lGnd0Lqq981SzhpnyBDR',name:'Love in the Night',artist:'Sandeep Srikumar'},
   {id:'2tjLwUvMHCFspelKJ8seuX',name:'A Date',artist:'Tulakar Jha'},
   {id:'2lARZtmbl4alHu1RYbP1iN',name:'Memory Lane',artist:'Tulakar Jha'},
@@ -2764,6 +2788,8 @@ var MIX = [
   {id:'36MtUu5mEEj9AHmwMsNgsO',name:'Kaash',artist:'Shashwat Pandey'},
   {id:'2X4pfBeENojyE99n4ZIdVk',name:'Stay In and Chill',artist:'Saroj Kashyap, Manohar Prasad & Nahush Kumar'}
 ];
+var ROW1 = ALL_TRACKS.slice(0,5);   /* top row pans right  */
+var ROW2 = ALL_TRACKS.slice(5,10);  /* bottom row pans left */
 
 /* Seeded consistent bar heights per track */
 function genBars(seed){
@@ -2801,6 +2827,11 @@ function openRecord(card,track){
   rcActiveCard=card;
   card.classList.add('rc-active');
   setBtn(card,true);
+
+  /* ── Sync mini player ── */
+  window._spTitle  = track.name;
+  window._spArtist = track.artist;
+  window._spPlaying = true;
 
   rpTitleEl.textContent=track.name;
   rpArtistEl.textContent=track.artist;
@@ -2852,6 +2883,7 @@ function openRecord(card,track){
         if(!state||!state.data) return;
         updateWave(state.data.position||0,state.data.duration||0);
         var paused=state.data.isPaused;
+        window._spPlaying=!paused;
         setBtn(capturedCard,!paused);
         if(paused){
           /* Don't collapse — user may want to resume */
@@ -2926,8 +2958,8 @@ document.addEventListener('DOMContentLoaded',function(){
   rpEmbedEl=document.getElementById('rpEmbed');
   if(!s1||!s2||!rpEl) return;
 
-  buildStrip(s1,PROD,0);       /* row 1: fetches spread 0–560ms  */
-  buildStrip(s2,MIX,150);      /* row 2: fetches spread 150–870ms */
+  buildStrip(s1,ROW1,0);    /* row 1 (5 tracks): fetches 0–320ms  */
+  buildStrip(s2,ROW2,100);  /* row 2 (5 tracks): fetches 100–420ms */
   initParallax(s1,s2,document.getElementById('portfolio'));
 
   /* Waveform seek */
@@ -2942,10 +2974,67 @@ document.addEventListener('DOMContentLoaded',function(){
   document.getElementById('rpClose').addEventListener('click',function(){
     if(rcCtrl){try{rcCtrl.destroy();}catch(e){} rcCtrl=null;}
     if(rcActiveCard){rcActiveCard.classList.remove('rc-active');setBtn(rcActiveCard,false);rcActiveCard=null;}
+    window._spPlaying=false; window._spTitle=''; window._spArtist='';
     rpEl.classList.remove('rp-open');
   });
 });
 
+})(); /* close records IIFE */
+
+/* ── Audiobook preview cards ── */
+(function(){
+  var AB_TRACKS = [
+    {id:'ag1', genre:'Abstract Art · Audio Guide', title:'We Don\'t End At Our Edges', played:0.4},
+    {id:'ag2', genre:'Folk Art · Audio Guide',     title:'MAP Exhibit 1',              played:0.0},
+    {id:'ag3', genre:'Folk Art · Audio Guide',     title:'Ticket Tika Chaap Exhibit',  played:0.0}
+  ];
+  var BARS = 60;
+
+  function seeded(seed,n){
+    var s=0; for(var i=0;i<seed.length;i++) s=(s*31+seed.charCodeAt(i))>>>0;
+    var out=[]; for(var j=0;j<n;j++){s=(s*1664525+1013904223)>>>0; out.push(10+(s%72));} return out;
+  }
+
+  var MIC_SVG = '<svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
+  var PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+
+  var grid = document.getElementById('abPreviewGrid');
+  var seeAllBtn = document.getElementById('seeAllAudio');
+  if(!grid) return;
+
+  AB_TRACKS.forEach(function(t){
+    var bars = seeded(t.id, BARS);
+    var playedN = Math.floor(t.played * BARS);
+    var barsHtml = bars.map(function(h,i){
+      return '<div class="ab-wave-bar'+(i<playedN?' ab-played':'')+'" style="height:'+h+'%"></div>';
+    }).join('');
+
+    var card = document.createElement('div');
+    card.className = 'ab-wave-card';
+    card.innerHTML =
+      '<div class="ab-wave-sq">'+MIC_SVG+'</div>'+
+      '<div class="ab-wave-body">'+
+        '<div class="ab-wave-genre">'+t.genre+'</div>'+
+        '<div class="ab-wave-title">'+t.title+'</div>'+
+        '<div class="ab-wave-bars">'+barsHtml+'</div>'+
+      '</div>'+
+      '<div class="ab-wave-ctrl"><div class="ab-wave-btn">'+PLAY_SVG+'</div></div>';
+
+    /* Clicking card or play btn opens the full audio modal */
+    card.addEventListener('click', function(){
+      var modal = document.getElementById('pm-audio-services');
+      if(modal){ modal.classList.add('open'); document.body.style.overflow='hidden'; }
+    });
+    grid.appendChild(card);
+  });
+
+  /* See all button opens the same modal */
+  if(seeAllBtn){
+    seeAllBtn.addEventListener('click', function(){
+      var modal = document.getElementById('pm-audio-services');
+      if(modal){ modal.classList.add('open'); document.body.style.overflow='hidden'; }
+    });
+  }
 })();
 </script>
 
