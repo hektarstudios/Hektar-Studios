@@ -643,7 +643,7 @@
     .records-intro-block{padding:24px 48px 20px;}
     .records-intro-text{
       font-family:'Bebas Neue','Arial Black',sans-serif;
-      font-size:clamp(24px,3.2vw,48px);
+      font-size:clamp(18px,3.2vw,48px);
       letter-spacing:3px;
       color:var(--cream);
       line-height:1.15;
@@ -695,6 +695,7 @@
     @media(max-width:768px){
       .records-outer{margin:0 -20px;}
       .records-row-hd{padding:14px 20px 8px;}
+      .records-intro-block{padding:16px 20px 14px;}
       .rp-art{width:120px;height:120px;align-self:center;}
       .rp-inner{height:auto;padding:0;}
       .records-player.rp-open{max-height:140px;}
@@ -702,9 +703,20 @@
       .rp-pp{width:40px;height:40px;}
       .rp-wave{height:36px;}
     }
+    /* ── Mobile phones: show ~1.5 cards so panning peek is visible ── */
+    @media(max-width:600px){
+      .record-card{width:clamp(180px,58vw,240px);height:clamp(180px,58vw,240px);}
+      .rc-play-ring{width:40px;height:40px;}
+      .rc-play-ring svg{width:14px;height:14px;}
+    }
+    /* ── Tablets (601–1024px): show ~2 cards comfortably ── */
+    @media(min-width:601px) and (max-width:1024px){
+      .record-card{width:clamp(260px,36vw,340px);height:clamp(260px,36vw,340px);}
+    }
 
     /* ── Film BGM 2×2 + Audiobooks inline sections ── */
     .subsec{border-top:1px solid var(--border);padding-top:32px;}
+    @media(max-width:600px){.subsec{padding-top:24px;}.subsec-label{font-size:clamp(20px,7vw,32px);letter-spacing:2px;}.subsec-sub{font-size:clamp(14px,4vw,18px);}}
     .subsec-hd{margin-bottom:20px;}
     .subsec-label{font-family:'Bebas Neue','Arial Black',sans-serif;font-size:clamp(24px,3vw,44px);text-transform:uppercase;color:var(--cream);letter-spacing:4px;display:block;margin-bottom:6px;}
     .subsec-label::before{content:'';display:inline-block;width:28px;height:3px;background:var(--yellow);vertical-align:middle;margin-right:12px;margin-bottom:3px;}
@@ -766,7 +778,8 @@
     .ab-wave-card:hover .ab-wave-btn svg{fill:#000;}
     .see-all-btn{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);background:transparent;border:1px solid rgba(232,245,66,0.3);padding:10px 22px;cursor:pointer;font-family:var(--font-body);transition:border-color .2s,background .2s;}
     .see-all-btn:hover{background:rgba(232,245,66,0.07);border-color:var(--yellow);}
-    @media(max-width:768px){.film-reel-outer{margin:0 -20px;}.film-reel-card{width:clamp(240px,70vw,340px);height:clamp(240px,70vw,340px);}}
+    @media(max-width:600px){.film-reel-outer{margin:0 -20px;}.film-reel-card{width:clamp(180px,58vw,240px);height:clamp(180px,58vw,240px);}}
+    @media(min-width:601px) and (max-width:1024px){.film-reel-outer{margin:0 -20px;}.film-reel-card{width:clamp(260px,36vw,340px);height:clamp(260px,36vw,340px);}}
 
     /* Full song list (see all) */
     .songs-full-list{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1);}
