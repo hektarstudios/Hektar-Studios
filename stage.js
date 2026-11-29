@@ -22,7 +22,9 @@
   var np = document.getElementById('nowPlaying');
 
   function npVisible(){ return np && np.classList.contains('visible'); }
-  function show(){ if(!done && armed && !reached && !npVisible()) note.classList.add('visible'); }
+  var pop = document.getElementById('hkPop');
+  function popOpen(){ return pop && pop.classList.contains('is-open'); }
+  function show(){ if(!done && armed && !reached && !npVisible() && !popOpen()) note.classList.add('visible'); }
   function hide(){ note.classList.remove('visible'); }
   function retire(){ done = true; markSeen(); hide(); setTimeout(function(){ note.remove(); }, 600); }
 
@@ -42,6 +44,12 @@
   new IntersectionObserver(function(entries){
     entries.forEach(function(e){ if(e.isIntersecting){ reached = true; retire(); } });
   }, {threshold:0.35}).observe(section);
+
+  // Step aside while the enquiry card is open; come back afterwards if still relevant
+  if(pop){
+    new MutationObserver(function(){ popOpen() ? hide() : show(); })
+      .observe(pop, {attributes:true, attributeFilter:['class']});
+  }
 
   // Make room for the audio mini-bar
   if(np){

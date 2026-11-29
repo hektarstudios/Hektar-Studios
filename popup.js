@@ -4,14 +4,18 @@
    Preview any time with  ?popup=hybrid  /  ?popup=email   (shows at once)
    and optionally          &layout=center  /  &layout=corner
 
-   When it appears (once per visitor, again after 30 days if they never sent):
+   When it appears (once per visitor; again after 30 days if they never sent):
    - not before 12s on the page, then whichever comes first:
-       · the visitor scrolls into The Artists (reviews) section
+       · they've listened to a track in THE WORK for ~8s
+       · they scroll past THE WORK
        · 45 seconds on the page
-       · desktop "exit intent" (pointer leaves through the top of the window)
-   - never while: the Incheon notice is up, a track is playing, the contact
-     section is on screen, the programme viewer is open, or after the main
-     contact form has been sent.
+   - desktop "about to leave" (pointer exits through the top of the window):
+     shows straight away (after 4s on the page), as it's the last chance.
+   - never while: the contact section is on screen, the programme viewer or
+     another modal is open, the tab is in the background, or after the main
+     contact form has been sent. If the mini now-playing bar is up and would
+     overlap, the card simply sits above it.
+   Testing:  ?popup=email  shows it now ·  ?popup=reset  forgets this browser.
    ═══════════════════════════════════════════════════════════════════════ */
 (function(){
   var pop = document.getElementById('hkPop');
@@ -21,18 +25,19 @@
   var KEY_SEEN  = 'hk-pop-seen-at';
   var KEY_SENT  = 'hk-pop-sent';
   var RESHOW_MS = 30 * 24 * 3600 * 1000;
-  var ARM_MS = 12000, TIME_MS = 45000;
+  var ARM_MS = 12000, TIME_MS = 45000, LISTEN_MS = 8000;
 
   var qs = new URLSearchParams(location.search).get('popup');
   if(qs === 'hybrid' || qs === 'email') pop.setAttribute('data-variant', qs);
   var lq = new URLSearchParams(location.search).get('layout');
   if(lq === 'center' || lq === 'corner') pop.setAttribute('data-layout', lq);
-  var preview = !!qs;
+  var preview = qs === 'hybrid' || qs === 'email';
   var backdrop = document.getElementById('hkPopBackdrop');
   function centred(){ return pop.getAttribute('data-layout') === 'center'; }
 
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function set(k,v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  if(qs === 'reset'){ try{ localStorage.removeItem(KEY_SEEN); localStorage.removeItem(KEY_SENT); }catch(e){} preview = false; }
 
   var email = pop.querySelector('.hk-pop-email');
   var note  = pop.querySelector('.hk-pop-note');
@@ -49,12 +54,9 @@
   if(!eligible()){ return; }
 
   /* things that should hold the card back */
-  function busy(){
+  function busy(urgent){
     if(document.hidden) return true;                 // never open in a background tab
-    var note = document.getElementById('stageNote');
-    if(note && note.classList.contains('visible')) return true;
-    var np = document.getElementById('nowPlaying');
-    if(np && np.classList.contains('visible')) return true;
+    // (the Incheon notice steps aside by itself while this card is open — see stage.js)
     var lb = document.getElementById('sbLightbox');
     if(lb && lb.classList.contains('open')) return true;
     if(document.querySelector('.modal-backdrop.open, .portfolio-modal-backdrop.open')) return true;
@@ -65,12 +67,28 @@
     return false;
   }
 
+  /* keep clear of the mini now-playing bar if they'd overlap (phones / narrow tablets) */
+  var np = document.getElementById('nowPlaying');
+  function place(){
+    if(!pop.classList.contains('is-open') || centred()) return;
+    var lift = false, bottom = 0;
+    if(np && np.classList.contains('visible')){
+      var n = np.getBoundingClientRect(), p = pop.getBoundingClientRect();
+      if(n.left < p.right && n.right > p.left){ lift = true; bottom = Math.ceil(innerHeight - n.top + 12); }
+    }
+    pop.classList.toggle('is-lifted', lift);
+    pop.style.bottom = lift ? bottom + 'px' : '';
+  }
+  setInterval(place, 300);
+  window.addEventListener('resize', place, {passive:true});
+
   function open(){
     if(shown) return;
     shown = true;
     if(!preview) set(KEY_SEEN, String(Date.now()));
     pop.classList.add('is-open');
     pop.setAttribute('aria-hidden', 'false');
+    place();
     if(centred()){
       pop.setAttribute('aria-modal', 'true');
       if(backdrop) backdrop.classList.add('is-open');
@@ -100,27 +118,49 @@
     if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
     else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
   });
+  var t0 = Date.now();
   function request(){ wanted = true; tryOpen(); }
-  function tryOpen(){ if(wanted && armed && !shown && !busy()) open(); }
+  function tryOpen(){ if(wanted && armed && !shown && !busy(false)) open(); }
+  function leaving(){                      // last chance: skip the 12s wait
+    if(shown || Date.now() - t0 < 4000) return;
+    wanted = true;
+    if(!busy(true)) open();
+  }
 
   /* ── triggers ── */
   if(preview){ armed = true; setTimeout(request, 600); }
   else {
     setTimeout(function(){ armed = true; tryOpen(); }, ARM_MS);
     setTimeout(request, TIME_MS);
-    var reviews = document.getElementById('testimonials');
-    if(reviews && 'IntersectionObserver' in window){
+
+    // 1. listened to a track in THE WORK for a few seconds
+    var work = document.getElementById('audio');
+    var listenTimer = null;
+    document.addEventListener('play', function(e){
+      if(listenTimer || !work || !(e.target instanceof HTMLMediaElement) || !work.contains(e.target)) return;
+      listenTimer = setTimeout(request, LISTEN_MS);
+    }, true);   // media events don't bubble — capture them on the way down
+
+    // 2. scrolled past THE WORK
+    if(work && 'IntersectionObserver' in window){
       var io = new IntersectionObserver(function(es){
-        if(es.some(function(e){ return e.isIntersecting; })){ request(); io.disconnect(); }
-      }, {threshold: 0.25});
-      io.observe(reviews);
+        es.forEach(function(e){
+          if(!e.isIntersecting && e.boundingClientRect.bottom < 0){ request(); io.disconnect(); }
+        });
+      }, {threshold: 0});
+      io.observe(work);
     }
-    if(window.matchMedia('(hover: hover)').matches){
+
+    // 3. about to leave (mouse/trackpad devices)
+    if(window.matchMedia('(hover: hover) and (pointer: fine)').matches){
       document.addEventListener('mouseout', function(e){
-        if(!e.relatedTarget && e.clientY <= 4) request();
+        if(e.relatedTarget || e.toElement) return;           // still inside the page
+        if(e.clientY < 60) leaving();                          // heading for tabs / address bar / close
       });
+      document.documentElement.addEventListener('mouseleave', function(e){ if(e.clientY < 60) leaving(); });
     }
-    // retry while held back (e.g. a track is playing)
+
+    // retry while something was holding it back
     setInterval(tryOpen, 1500);
   }
 
