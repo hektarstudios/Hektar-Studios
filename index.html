@@ -899,6 +899,7 @@
 
   <link rel="stylesheet" href="polish.css" />
   <link rel="stylesheet" href="stage.css" />
+  <link rel="stylesheet" href="popup.css" />
   <!-- Display font for sub-section headings -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1734,8 +1735,36 @@
   <button class="stage-note-close" aria-label="Dismiss">&times;</button>
 </div>
 
+<!-- "Got a song?" enquiry card — data-variant: "hybrid" | "email"; data-layout: "corner" | "center" (see popup.js) -->
+<div class="hk-pop-backdrop" id="hkPopBackdrop" aria-hidden="true"></div>
+<aside class="hk-pop" id="hkPop" data-variant="email" data-layout="corner" role="dialog" aria-modal="false" aria-labelledby="hkPopTitle" aria-hidden="true">
+  <button class="hk-pop-close" type="button" aria-label="Close">&times;</button>
+  <div class="hk-pop-main">
+    <div class="hk-pop-kicker"><i></i>Open for new projects</div>
+    <h2 class="hk-pop-title" id="hkPopTitle">Got a song that <em>isn&rsquo;t finished</em> yet?</h2>
+    <p class="hk-pop-body">Leave your email and we&rsquo;ll get in touch. No long forms, no pressure.</p>
+    <form class="hk-pop-form" novalidate>
+      <div class="hk-pop-row">
+        <input class="hk-pop-field hk-pop-email" type="email" name="email" placeholder="your@email.com" autocomplete="email" aria-label="Your email" required />
+        <button class="hk-pop-submit hk-pop-submit--inline" type="submit">Let&rsquo;s talk &rarr;</button>
+      </div>
+      <input class="hk-pop-field hk-pop-note" type="text" name="note" placeholder="What are you working on? (optional)" aria-label="What are you working on? (optional)" maxlength="280" />
+      <button class="hk-pop-submit hk-pop-submit--block" type="submit">Let&rsquo;s talk &rarr;</button>
+      <p class="hk-pop-error" role="alert"></p>
+    </form>
+    <button class="hk-pop-more" type="button">Prefer to tell us more? Open the full form <span>&rarr;</span></button>
+    <p class="hk-pop-fine">Just your email &middot; Nothing else</p>
+  </div>
+  <div class="hk-pop-done" aria-live="polite">
+    <div class="hk-pop-done-mark">&check;</div>
+    <h2 class="hk-pop-title">Got it. <em>Talk soon.</em></h2>
+    <p class="hk-pop-body" style="margin-bottom:0">We&rsquo;ll reach out on the email you left. In the meantime, have a listen around.</p>
+  </div>
+</aside>
+
 <script src="bg.js" defer></script>
 <script src="stage.js" defer></script>
+<script src="popup.js" defer></script>
 <script>
 
 
