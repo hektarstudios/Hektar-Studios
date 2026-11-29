@@ -60,8 +60,10 @@
 
 /* ══ Programme flip-book ══════════════════════════════════════════════════
    Turns slowly through cover → THIRIKE page → programme note, then loops.
-   Pauses on hover, off-screen, in a background tab, and for a while after
-   the visitor uses the arrows / swipes. Reduced-motion → simple cross-fade.
+   - Scans start downloading well before the section scrolls into view, and a
+     page never turns until the next image is fully decoded (no blank flashes).
+   - Pauses on hover, off-screen, in a background tab, and for a while after
+     the visitor uses the arrows / swipes. Reduced-motion → simple cross-fade.
    ═══════════════════════════════════════════════════════════════════════ */
 (function(){
   var book = document.getElementById('stageBook');
@@ -71,38 +73,79 @@
   var INTERVAL = 6500, DUR = 1200, HOLD = 15000;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var i = 0, busy = false, hovering = false, inView = false, holdUntil = 0, lastTurn = Date.now();
+  var started = false;
+
+  /* ── image readiness ── */
+  var ready = pages.map(function(pg){
+    var img = pg.querySelector('img');
+    if(!img) return Promise.resolve();
+    return new Promise(function(res){
+      function done(){
+        var d = img.decode ? img.decode().catch(function(){}) : Promise.resolve();
+        d.then(function(){ pg.classList.add('is-loaded'); res(); });
+      }
+      if(img.complete && img.naturalWidth) done();
+      else { img.addEventListener('load', done, {once:true}); img.addEventListener('error', function(){ res(); }, {once:true}); }
+    });
+  });
+  function startLoading(){
+    if(started) return; started = true;
+    pages.forEach(function(pg){ var img = pg.querySelector('img'); if(img) img.loading = 'eager'; });
+  }
+  // begin fetching ~2 screens early, so the scans are in before anyone sees them
+  if('IntersectionObserver' in window){
+    var pre = new IntersectionObserver(function(es){
+      if(es.some(function(e){ return e.isIntersecting; })){ startLoading(); pre.disconnect(); }
+    }, {rootMargin:'1600px 0px'});
+    pre.observe(book);
+  } else startLoading();
+  // and if the browser is idle after page load, just get them anyway
+  window.addEventListener('load', function(){
+    (window.requestIdleCallback || function(f){ setTimeout(f, 2500); })(startLoading);
+  });
 
   function label(){
     cap.innerHTML = pages[i].getAttribute('data-caption');
     cnt.textContent = (i + 1) + ' / ' + pages.length;
   }
   function settle(j){ i = j; busy = false; lastTurn = Date.now(); label(); }
+  function afterAnim(el, name, cb){
+    var fired = false;
+    function fin(){ if(fired) return; fired = true; el.removeEventListener('animationend', onEnd); cb(); }
+    function onEnd(e){ if(e.target === el && e.animationName === name) fin(); }
+    el.addEventListener('animationend', onEnd);
+    setTimeout(fin, DUR + 250);   // safety net
+  }
 
   function go(dir){
     if(busy) return;
     busy = true;
     var from = pages[i], j = (i + dir + pages.length) % pages.length, to = pages[j];
+    startLoading();
+    ready[j].then(function(){ requestAnimationFrame(function(){ turn(from, to, j, dir); }); });
+  }
 
+  function turn(from, to, j, dir){
     if(reduce){
       to.classList.add('is-under'); from.classList.add('fade-out');
-      setTimeout(function(){
+      afterAnim(from, 'sbFade', function(){
         from.classList.remove('is-current','fade-out');
         to.classList.remove('is-under'); to.classList.add('is-current'); settle(j);
-      }, 450);
+      });
       return;
     }
     if(dir > 0){            // lift the current page away to reveal the next
       to.classList.add('is-under'); from.classList.add('turn-out');
-      setTimeout(function(){
+      afterAnim(from, 'sbTurnOut', function(){
         from.classList.remove('is-current','turn-out');
         to.classList.remove('is-under'); to.classList.add('is-current'); settle(j);
-      }, DUR);
+      });
     } else {                // bring the previous page back over
       from.classList.remove('is-current'); from.classList.add('is-under');
       to.classList.add('is-current','turn-in');
-      setTimeout(function(){
+      afterAnim(to, 'sbTurnIn', function(){
         to.classList.remove('turn-in'); from.classList.remove('is-under'); settle(j);
-      }, DUR);
+      });
     }
   }
 
@@ -129,12 +172,15 @@
     es.forEach(function(e){ inView = e.isIntersecting; if(inView) lastTurn = Date.now(); });
   }, {threshold:0.5}).observe(book);
 
-  setInterval(function(){
-    var now = Date.now();
-    if(inView && !hovering && !document.hidden && now > holdUntil && now - lastTurn >= INTERVAL) go(1);
-  }, 500);
+  // autoplay only once every page is ready
+  Promise.all(ready).then(function(){
+    setInterval(function(){
+      var now = Date.now();
+      if(inView && !hovering && !document.hidden && now > holdUntil && now - lastTurn >= INTERVAL) go(1);
+    }, 500);
+  });
 
-  /* full-size viewer for the scanned pages */
+  /* ── full-size viewer: shows the sharp 1800px scan, loaded only on demand ── */
   var lb = document.getElementById('sbLightbox');
   if(lb){
     var lbImg = lb.querySelector('img');
@@ -146,7 +192,11 @@
       fig.addEventListener('click', function(){
         if(busy) return;
         var im = fig.querySelector('img');
-        lbImg.src = im.currentSrc || im.src; lbImg.alt = im.alt;
+        var cur = im.currentSrc || im.src;
+        var ext = (cur.match(/\.(avif|webp|jpg)(\?|$)/) || [,'jpg'])[1];
+        lbImg.src = cur; lbImg.alt = im.alt;            // instant, from cache
+        var big = new Image(); big.src = im.getAttribute('data-full') + '.' + ext;
+        big.onload = function(){ if(lb.classList.contains('open')) lbImg.src = big.src; };
         lb.classList.add('open'); lb.setAttribute('aria-hidden','false');
         holdUntil = Date.now() + HOLD;
         document.body.style.overflow = 'hidden'; if(window._lenis) window._lenis.stop();
