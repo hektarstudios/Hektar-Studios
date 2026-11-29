@@ -46,7 +46,7 @@
 
 /* ── Programme flip-book: cover → THIRIKE page → programme note ── */
 .stage-book{width:100%;max-width:430px;justify-self:end;}
-.sb-stack{position:relative;aspect-ratio:900/1262;perspective:2000px;container-type:inline-size;}
+.sb-stack{position:relative;aspect-ratio:900/1262;perspective:1700px;perspective-origin:50% 50%;container-type:inline-size;}
 .sb-page{
   position:absolute;inset:0;margin:0;overflow:hidden;
   background:#f2ede4;border-radius:2px 4px 4px 2px;
@@ -54,10 +54,10 @@
   transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   visibility:hidden;z-index:1;
   transform:translateZ(0);            /* own GPU layer — no repaint flicker mid-turn */
+  contain:layout paint;
 }
 .sb-page.is-under{visibility:visible;z-index:2;}
 .sb-page.is-current{visibility:visible;z-index:3;}
-.sb-page.turn-in{z-index:4;}
 .sb-scan{cursor:zoom-in;}
 .sb-scan picture{display:block;width:100%;height:100%;}
 .sb-scan img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity 0.5s ease;}
@@ -71,17 +71,17 @@
 .sb-shade{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
   background:linear-gradient(90deg,rgba(0,0,0,0.05),rgba(0,0,0,0.45));}
 
-.sb-page.turn-out,.sb-page.turn-in{will-change:transform;}
-.sb-page.turn-out{animation:sbTurnOut 1.2s cubic-bezier(0.645,0.045,0.355,1) forwards;}
-.sb-page.turn-out .sb-shade{animation:sbShade 1.2s ease-in forwards;}
-.sb-page.turn-in{animation:sbTurnIn 1.2s cubic-bezier(0.645,0.045,0.355,1) forwards;}
-.sb-page.turn-in .sb-shade{animation:sbShade 1.2s ease-out reverse forwards;}
-@keyframes sbTurnOut{from{transform:rotateY(0deg);}to{transform:rotateY(-180deg);}}
-@keyframes sbTurnIn{from{transform:rotateY(-180deg);}to{transform:rotateY(0deg);}}
-@keyframes sbShade{from{opacity:0;}to{opacity:1;}}
-/* reduced motion: a plain cross-fade */
-.sb-page.fade-out{animation:sbFade 0.45s ease forwards;}
-@keyframes sbFade{to{opacity:0;}}
+/* Turns are driven by the Web Animations API in stage.js (interruptible,
+   scrubbable by drag). Layers are promoted up-front so a turn never has to
+   allocate one mid-animation — that allocation was a source of first-frame jank. */
+.sb-page{will-change:transform;}
+.sb-shade{will-change:opacity;}
+.sb-stack{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;}
+.sb-stack.is-dragging{cursor:grabbing;}
+.sb-stack img{-webkit-user-drag:none;pointer-events:none;}
+/* While a page is turning, hold the ambient background still so the device
+   spends every frame on the turn. ~1s pause — imperceptible. */
+html.sb-turning .studio-bg,html.sb-turning .studio-bg *{animation-play-state:paused !important;}
 
 /* the quiet "that's us" ring around the logo on the cover */
 .sb-mark{
