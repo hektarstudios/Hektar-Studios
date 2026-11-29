@@ -131,7 +131,7 @@
 
 @media(max-width:1024px){
   .stage-grid{grid-template-columns:1fr;gap:48px;}
-  .stage-book{justify-self:start;}
+  .stage-book{justify-self:center;}
 }
 @media(max-width:600px){
   .stage-work em{display:block;margin:10px 0 0;}
