@@ -309,7 +309,7 @@
     /* #3 — enlarged stats */
     .hero-stat{text-align:right;}
     .hero-stat-num{font-family:var(--font-hero);font-size:clamp(52px,6vw,88px);color:var(--yellow);line-height:1;}
-    .hero-stat-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:6px;}
+    .hero-stat-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:6px;margin-right:-2px;}
     .hero-scroll{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
     .scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,transparent,var(--muted));animation:scrollPulse 2s ease-in-out infinite;}
     @keyframes scrollPulse{0%,100%{opacity:0.3;}50%{opacity:1;}}
@@ -1047,7 +1047,8 @@
       <div class="hero-stat reveal reveal-delay-1">
         <div class="hero-stat-num">
           <div class="hero-stat-infinity" aria-label="Infinite">
-            <svg viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="24 0 52 40" xmlns="http://www.w3.org/2000/svg">
+              <!-- viewBox hugs the final ∞ (x 28–72 + stroke) so it aligns with the label; the circle phase overflows harmlessly. -->
               <!-- One path: circle → wobble → infinity. Canvas sparks provide the orbital circle phase. -->
               <path class="inf-path" d="M 72,20 C 72,32 62,42 50,42 C 38,42 28,32 28,20 C 28,8 38,-2 50,-2 C 62,-2 72,8 72,20 Z"/>
             </svg>
@@ -2559,8 +2560,8 @@ document.getElementById('formSubmit').addEventListener('click',()=>{
     /* Ease-out: fast start, smooth landing */
     function easeOut(t) { return 1 - Math.pow(1 - t, 2.6); }
 
-    var ROTATE_DUR = 1800; /* ms — rotating dashed circle */
-    var MORPH_DUR  = 5200; /* ms — morph to infinity      */
+    var ROTATE_DUR = 700;  /* ms — rotating dashed circle */
+    var MORPH_DUR  = 1800; /* ms — morph to infinity      */
     var TOTAL      = ROTATE_DUR + MORPH_DUR;
     var circleD    = toD(KF[0].c);
     var rafPaused  = false;
