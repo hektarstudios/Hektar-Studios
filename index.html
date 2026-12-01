@@ -458,8 +458,9 @@
     .cf-ghostline.show{opacity:1;}
     .cf-hint-hand{position:absolute;z-index:1;left:-7px;top:2px;width:26px;height:26px;color:#F4F9B0;opacity:.85;transform:rotate(-8deg);transition:transform .15s ease;}
     .cf-hint-hand svg{width:100%;height:100%;fill:rgba(244,249,176,0.14);stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;}
+    .cf-hint-pill.show{opacity:1;transform:none;}
     .cf-hint.press .cf-hint-hand{transform:rotate(-8deg) translateY(-2px) scale(.94);}
-    .cf-hint-pill{position:absolute;left:26px;top:8px;white-space:nowrap;font-family:var(--font-body);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);background:var(--bg);border:1px solid rgba(232,245,66,0.35);border-radius:999px;padding:4px 10px;}
+    .cf-hint-pill{position:absolute;left:0;top:calc(50% + 14px);z-index:3;pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .3s ease,transform .3s ease;white-space:nowrap;font-family:var(--font-body);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);background:var(--bg);border:1px solid rgba(232,245,66,0.35);border-radius:999px;padding:4px 10px;}
     @media(max-width:768px){.cf-hint-pill{font-size:9px;letter-spacing:1.5px;padding:3px 8px;}}
 
     /* PORTFOLIO */
@@ -2346,9 +2347,13 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
 
     const hint = document.createElement('div');
     hint.className = 'cf-hint';
-    hint.innerHTML = '<span class="cf-ghost-thumb"></span><span class="cf-hint-hand">' + HAND + '</span><span class="cf-hint-pill">← Drag to compare →</span>';
+    hint.innerHTML = '<span class="cf-ghost-thumb"></span><span class="cf-hint-hand">' + HAND + '</span>';
     slider.parentElement.appendChild(hint);
-    const pill = hint.querySelector('.cf-hint-pill');
+    /* pill stays still under the real thumb (moving text looks blurry) */
+    const pill = document.createElement('span');
+    pill.className = 'cf-hint-pill';
+    pill.textContent = '← Drag to compare →';
+    slider.parentElement.appendChild(pill);
     const gline = document.createElement('div');
     gline.className = 'cf-ghostline';
     wrap.appendChild(gline);
@@ -2365,12 +2370,14 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
       const pct = alignedPct(v);
       hint.style.left = pct + '%';
       gline.style.left = pct + '%';
-      const rowW = slider.parentElement.clientWidth, x = pct / 100 * rowW, w = pill.offsetWidth;
-      let l = 26;
-      if (x + l + w > rowW) l = (x - 14 - w >= 0) ? -14 - w : Math.max(-x, rowW - x - w);
-      pill.style.left = l + 'px';
     };
-    const show = on => { hint.classList.toggle('show', on); gline.classList.toggle('show', on); if (!on) hint.classList.remove('press'); };
+    /* centre the pill under the real thumb, kept inside the row, whole pixels only */
+    const placePill = () => {
+      const rowW = slider.parentElement.clientWidth, w = pill.offsetWidth;
+      const x = alignedPct(realVal()) / 100 * rowW;
+      pill.style.left = Math.round(Math.max(0, Math.min(rowW - w, x - w / 2))) + 'px';
+    };
+    const show = on => { if (on) placePill(); [hint, gline, pill].forEach(el => el.classList.toggle('show', on)); if (!on) hint.classList.remove('press'); };
     const setGhost = (v, audible) => { run.val = v; place(v); if (audible) cfGhost[id] = v; };
 
     function stop() {
@@ -2415,7 +2422,13 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
       run.raf = requestAnimationFrame(frame);
     }
 
-    const VISUAL = [{ to: 14, dur: 520 }, { to: -14, dur: 900 }, { to: 0, dur: 520, hold: 500 }];
+    /* sweep ±9% of the track, but at least 40px so it still reads on phones */
+    const spread = () => Math.max(9, 40 / (slider.clientWidth || 400) * 100);
+    const VISUAL = [
+      { to: o => clamp(o + spread()), dur: 1100, hold: 250 },
+      { to: o => clamp(o - spread()), dur: 1800, hold: 250 },
+      { to: o => o,                   dur: 1100, hold: 900 }
+    ];
     const playheadVal = () => {
       const r = activeCF.rawA.duration, p = activeCF.proA.duration;
       const d = (r && p) ? Math.min(r, p) : (r || p || 1);
@@ -2423,9 +2436,9 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
       return Math.min(ref.currentTime, d) / d * 100;
     };
     const REAL = [
-      { to: () => playheadVal() - 8, dur: 650, hold: 1300 },   /* ghost behind playhead → Hektar */
-      { to: () => playheadVal() + 8, dur: 800, hold: 1300 },   /* ghost ahead of playhead → raw  */
-      { to: o => o,                  dur: 650 }                /* glide back into the real thumb */
+      { to: () => playheadVal() - 6, dur: 1100, hold: 1500 },  /* ghost behind playhead → Hektar */
+      { to: () => playheadVal() + 6, dur: 1300, hold: 1500 },  /* ghost ahead of playhead → raw  */
+      { to: o => o,                  dur: 1100 }               /* glide back into the real thumb */
     ];
 
     function start() {
@@ -2449,7 +2462,7 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
     /* Visitor takes over → hint gone, never shown again for this track this visit */
     slider.addEventListener('pointerdown', () => { stop(); markUsed(id); });
     slider.addEventListener('keydown',     () => { stop(); markUsed(id); });
-    window.addEventListener('resize', () => { if (run) place(run.val); });
+    window.addEventListener('resize', () => { if (run) { place(run.val); placePill(); } });
   });
 })();
 
