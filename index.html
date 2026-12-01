@@ -449,6 +449,19 @@
     .cf-time{font-size:11px;color:var(--muted);white-space:nowrap;min-width:36px;text-align:right;}
     audio{display:none;}
 
+    /* "Drag to compare" hover hint — ghost hand rides the crossfader thumb */
+    .crossfader-row{position:relative;}
+    .cf-hint{position:absolute;top:50%;left:50%;width:0;height:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s ease;}
+    .cf-hint.show{opacity:1;}
+    .cf-ghost-thumb{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#F4F9B0;border:2px solid var(--bg);box-shadow:0 0 0 2px #F4F9B0;}
+    .cf-ghostline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#F4F9B0;border-radius:1px;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s ease;}
+    .cf-ghostline.show{opacity:1;}
+    .cf-hint-hand{position:absolute;z-index:1;left:-7px;top:2px;width:26px;height:26px;color:#F4F9B0;opacity:.85;transform:rotate(-8deg);transition:transform .15s ease;}
+    .cf-hint-hand svg{width:100%;height:100%;fill:rgba(244,249,176,0.14);stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;}
+    .cf-hint.press .cf-hint-hand{transform:rotate(-8deg) translateY(-2px) scale(.94);}
+    .cf-hint-pill{position:absolute;left:26px;top:8px;white-space:nowrap;font-family:var(--font-body);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);background:var(--bg);border:1px solid rgba(232,245,66,0.35);border-radius:999px;padding:4px 10px;}
+    @media(max-width:768px){.cf-hint-pill{font-size:9px;letter-spacing:1.5px;padding:3px 8px;}}
+
     /* PORTFOLIO */
     #portfolio{border-top:1px solid var(--border);}
     .portfolio-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
@@ -2008,6 +2021,7 @@ document.querySelectorAll('.audio-tab-btn').forEach(btn=>{
 */
 
 const FADE_DURATION = 0.6; // seconds
+const cfGhost = {}; /* temporary switch point set by the 'Drag to compare' ghost hint while a track plays */
 
 const cfDefs = {
   p1:{pro:'cfpro-p1',raw:'cfraw-p1',wave:'cfwave-p1',play:'cfplay-p1',scrub:'cfscrub-p1',time:'cftime-p1',slider:'cfslider-p1'},
@@ -2049,7 +2063,7 @@ function fmtTime(s){ const m=Math.floor(s/60); return m+':'+(Math.floor(s%60)).t
 function thumbAlignedPct(sliderId) {
   const s = document.getElementById(sliderId);
   if (!s) return 50;
-  const val      = parseInt(s.value);
+  const val      = parseFloat(s.value);
   const thumbPx  = 18;                   // matches CSS thumb width
   const trackW   = s.clientWidth || s.offsetWidth;
   if (!trackW) return val;
@@ -2094,7 +2108,7 @@ function renderWave(id, playPct, scrubPct) {
   /* Update crossfader gradient to match */
   const slider = document.getElementById(cfDefs[id].slider);
   if (slider) {
-    const sp = parseInt(slider.value);
+    const sp = parseFloat(slider.value);
     slider.style.background = `linear-gradient(to right, rgba(107,101,96,0.5) ${sp}%, rgba(232,245,66,0.5) ${sp}%)`;
   }
 }
@@ -2220,7 +2234,7 @@ document.querySelectorAll('.play-btn[data-cf]').forEach(btn => {
       const ref = activeCF.side === 'hektar' ? proA : rawA;
       const currentT = Math.min(ref.currentTime, duration); /* clamp to safe range */
       const playPct  = currentT / duration;
-      const sv       = parseInt(document.getElementById(cfg.slider).value);
+      const sv       = (cfGhost[id] != null) ? cfGhost[id] : parseFloat(document.getElementById(cfg.slider).value); /* ghost-hint preview overrides */
       const scrubPct = sv / 100;
       const shouldBeHektar = playPct >= scrubPct;
 
@@ -2293,6 +2307,151 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
   });
 });
 
+
+/* ── "Drag to compare" hint ──────────────────────────────────────────
+   Hover a track → after 300ms a ghost hand nudges the crossfader.
+   • Not playing: purely visual sweep (±14) around the current value, loops while hovered.
+   • Playing: one real sweep across the playhead (Hektar → raw), so the visitor hears
+     the switch, then returns to the original switch point.
+   • Stops the instant the visitor touches the slider; never shows again for that
+     track this visit (sessionStorage).
+   • Touch devices: plays one visual sweep when the track scrolls into view.
+   • prefers-reduced-motion: hand + pill shown still, no movement.
+*/
+(function cfHint() {
+  /* The real slider never moves during the hint. A pale-yellow ghost thumb + ghost line
+     split off from it and sweep with the hand.
+     • Not playing: purely visual, loops while hovered.
+     • Playing: one sweep across the playhead; the audio follows the ghost line
+       (Hektar → raw), then returns to the real switch point.
+     • Visitor touches the slider → hint gone for that track this visit.
+     • Touch devices: one sweep when the track scrolls into view.
+     • prefers-reduced-motion: hand + pill shown still. */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover     = window.matchMedia('(hover: hover)').matches;
+  const KEY = 'hkCfHintUsed';
+  let used = {};
+  try { used = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const markUsed = id => { used[id] = 1; try { sessionStorage.setItem(KEY, JSON.stringify(used)); } catch (e) {} };
+
+  const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5"/><path d="M11 11.5v-2a1.5 1.5 0 1 1 3 0v2.5"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47"/></svg>';
+  const ease  = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const clamp = v => Math.max(3, Math.min(97, v));
+
+  Object.keys(cfDefs).forEach(id => {
+    const slider = document.getElementById(cfDefs[id].slider);
+    const card   = document.getElementById('cfrow-' + id);
+    const wrap   = document.querySelector('.crossfade-waveform-wrap[data-cf-id="' + id + '"]');
+    if (!slider || !card || !wrap) return;
+
+    const hint = document.createElement('div');
+    hint.className = 'cf-hint';
+    hint.innerHTML = '<span class="cf-ghost-thumb"></span><span class="cf-hint-hand">' + HAND + '</span><span class="cf-hint-pill">← Drag to compare →</span>';
+    slider.parentElement.appendChild(hint);
+    const pill = hint.querySelector('.cf-hint-pill');
+    const gline = document.createElement('div');
+    gline.className = 'cf-ghostline';
+    wrap.appendChild(gline);
+
+    let run = null, delay = null;
+    const isPlaying = () => !!(activeCF && activeCF.id === id && !activeCF.paused);
+    const realVal = () => parseFloat(slider.value);
+    /* same maths as thumbAlignedPct, for any value */
+    const alignedPct = v => {
+      const w = slider.clientWidth; if (!w) return v;
+      return ((v / 100) * (w - 18) + 9) / w * 100;
+    };
+    const place = v => {
+      const pct = alignedPct(v);
+      hint.style.left = pct + '%';
+      gline.style.left = pct + '%';
+      const rowW = slider.parentElement.clientWidth, x = pct / 100 * rowW, w = pill.offsetWidth;
+      let l = 26;
+      if (x + l + w > rowW) l = (x - 14 - w >= 0) ? -14 - w : Math.max(-x, rowW - x - w);
+      pill.style.left = l + 'px';
+    };
+    const show = on => { hint.classList.toggle('show', on); gline.classList.toggle('show', on); if (!on) hint.classList.remove('press'); };
+    const setGhost = (v, audible) => { run.val = v; place(v); if (audible) cfGhost[id] = v; };
+
+    function stop() {
+      clearTimeout(delay);
+      if (run) cancelAnimationFrame(run.raf);
+      run = null;
+      delete cfGhost[id];             /* audio/bars fall back to the real switch point */
+      show(false);
+    }
+
+    /* segments: [{to, dur, hold}] — `to` is an offset from the real value, or a function */
+    function play(segments, loop) {
+      const orig = realVal();
+      const audible = isPlaying();
+      run = { val: orig, raf: 0 };
+      place(orig); show(true);
+      if (reduceMotion) return;
+      let i = 0, from = orig, to, segStart = null;
+      function frame(now) {
+        if (!run) return;
+        if (isPlaying() !== audible) { stop(); return; }   /* play/pause pressed mid-hint */
+        const seg = segments[i];
+        if (segStart === null) {
+          segStart = now; from = run.val;
+          to = typeof seg.to === 'function' ? Math.max(0, Math.min(100, seg.to(orig))) : clamp(orig + seg.to);
+          hint.classList.add('press');
+        }
+        const el = now - segStart, t = el / seg.dur;
+        if (t < 1) setGhost(from + (to - from) * ease(t), audible);
+        else {
+          setGhost(to, audible); hint.classList.remove('press');
+          if (el >= seg.dur + (seg.hold || 0)) {
+            i++; segStart = null;
+            if (i >= segments.length) {
+              if (!loop) { cancelAnimationFrame(run.raf); run = null; delete cfGhost[id]; setTimeout(() => { if (!run) show(false); }, 700); return; }
+              i = 0;
+            }
+          }
+        }
+        run.raf = requestAnimationFrame(frame);
+      }
+      run.raf = requestAnimationFrame(frame);
+    }
+
+    const VISUAL = [{ to: 14, dur: 520 }, { to: -14, dur: 900 }, { to: 0, dur: 520, hold: 500 }];
+    const playheadVal = () => {
+      const r = activeCF.rawA.duration, p = activeCF.proA.duration;
+      const d = (r && p) ? Math.min(r, p) : (r || p || 1);
+      const ref = activeCF.side === 'hektar' ? activeCF.proA : activeCF.rawA;
+      return Math.min(ref.currentTime, d) / d * 100;
+    };
+    const REAL = [
+      { to: () => playheadVal() - 8, dur: 650, hold: 1300 },   /* ghost behind playhead → Hektar */
+      { to: () => playheadVal() + 8, dur: 800, hold: 1300 },   /* ghost ahead of playhead → raw  */
+      { to: o => o,                  dur: 650 }                /* glide back into the real thumb */
+    ];
+
+    function start() {
+      if (used[id] || run) return;
+      play(isPlaying() ? REAL : VISUAL, !isPlaying());
+    }
+
+    if (canHover) {
+      card.addEventListener('mouseenter', () => { clearTimeout(delay); delay = setTimeout(start, 300); });
+      card.addEventListener('mouseleave', stop);
+    } else if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => entries.forEach(en => {
+        if (en.isIntersecting && !used[id] && !isPlaying()) {
+          io.unobserve(card);
+          setTimeout(() => { if (!run && !used[id]) play(VISUAL, false); }, 400);
+        }
+      }), { threshold: 0.6 });
+      io.observe(card);
+    }
+
+    /* Visitor takes over → hint gone, never shown again for this track this visit */
+    slider.addEventListener('pointerdown', () => { stop(); markUsed(id); });
+    slider.addEventListener('keydown',     () => { stop(); markUsed(id); });
+    window.addEventListener('resize', () => { if (run) place(run.val); });
+  });
+})();
 
 /* ── Simple audio player (Audiobook / Voiceover modal) ── */
 const avIds = ['ab1','ab2','ab3','ag1','ag2','ag3','vo1'];
