@@ -2338,6 +2338,7 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
   const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5"/><path d="M11 11.5v-2a1.5 1.5 0 1 1 3 0v2.5"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47"/></svg>';
   const ease  = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const clamp = v => Math.max(3, Math.min(97, v));
+  const touchCtl = [];   /* touch devices: one shared "centre track" coordinator (below) */
 
   Object.keys(cfDefs).forEach(id => {
     const slider = document.getElementById(cfDefs[id].slider);
@@ -2395,7 +2396,7 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
       run = { val: orig, raf: 0 };
       place(orig); show(true);
       if (reduceMotion) return;
-      let i = 0, from = orig, to, segStart = null;
+      let i = 0, cycles = 0, from = orig, to, segStart = null;
       function frame(now) {
         if (!run) return;
         if (isPlaying() !== audible) { stop(); return; }   /* play/pause pressed mid-hint */
@@ -2412,7 +2413,7 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
           if (el >= seg.dur + (seg.hold || 0)) {
             i++; segStart = null;
             if (i >= segments.length) {
-              if (!loop) { cancelAnimationFrame(run.raf); run = null; delete cfGhost[id]; setTimeout(() => { if (!run) show(false); }, 700); return; }
+              if (loop !== true && ++cycles >= (loop || 1)) { cancelAnimationFrame(run.raf); run = null; delete cfGhost[id]; setTimeout(() => { if (!run) show(false); }, 700); return; }
               i = 0;
             }
           }
@@ -2449,14 +2450,14 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
     if (canHover) {
       card.addEventListener('mouseenter', () => { clearTimeout(delay); delay = setTimeout(start, 300); });
       card.addEventListener('mouseleave', stop);
-    } else if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(entries => entries.forEach(en => {
-        if (en.isIntersecting && !used[id] && !isPlaying()) {
-          io.unobserve(card);
-          setTimeout(() => { if (!run && !used[id]) play(VISUAL, false); }, 400);
-        }
-      }), { threshold: 0.6 });
-      io.observe(card);
+    } else {
+      touchCtl.push({
+        card,
+        eligible: () => !used[id] && !isPlaying() && card.offsetParent !== null,  /* visible tab only */
+        running:  () => !!run,
+        start:    () => { if (!run) play(VISUAL, 3); },   /* 3 sweeps, then rests */
+        stop
+      });
     }
 
     /* Visitor takes over → hint gone, never shown again for this track this visit */
@@ -2464,6 +2465,44 @@ document.querySelectorAll('.crossfade-waveform-wrap[data-cf-id]').forEach(wrap =
     slider.addEventListener('keydown',     () => { stop(); markUsed(id); });
     window.addEventListener('resize', () => { if (run) { place(run.val); placePill(); } });
   });
+
+  /* Touch devices: only the track nearest the middle of the screen runs the hint,
+     and never more than one at a time. Re-evaluated each time scrolling settles. */
+  if (!canHover && touchCtl.length) {
+    let current = null, settle = null;
+    function pickCentre() {
+      const mid = window.innerHeight / 2;
+      let best = null, bestD = Infinity;
+      touchCtl.forEach(c => {
+        const r = c.card.getBoundingClientRect();
+        if (r.bottom <= 0 || r.top >= window.innerHeight) return;
+        const d = Math.abs((r.top + r.bottom) / 2 - mid);
+        if (d < bestD) { bestD = d; best = c; }
+      });
+      /* must be genuinely central: its middle within the centre 50% of the screen */
+      if (best && bestD > window.innerHeight * 0.25) best = null;
+      if (best && !best.eligible()) best = null;
+      if (best === current && (best === null || best.running())) return;
+      if (current && current !== best) current.stop();
+      current = best;
+      if (current) current.start();
+    }
+    const onScroll = () => {
+      if (current && current.running()) {           /* stop as soon as its card drifts off-centre */
+        const r = current.card.getBoundingClientRect();
+        if (Math.abs((r.top + r.bottom) / 2 - window.innerHeight / 2) > window.innerHeight * 0.25) { current.stop(); current = null; }
+      }
+      clearTimeout(settle);
+      settle = setTimeout(pickCentre, 350);         /* wait for the scroll to settle */
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    document.querySelectorAll('.audio-tab-btn').forEach(b => b.addEventListener('click', () => {
+      if (current) { current.stop(); current = null; }
+      setTimeout(pickCentre, 400);
+    }));
+    setTimeout(pickCentre, 600);
+  }
 })();
 
 /* ── Simple audio player (Audiobook / Voiceover modal) ── */
